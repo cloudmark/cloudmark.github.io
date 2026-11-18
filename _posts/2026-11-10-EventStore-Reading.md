@@ -242,6 +242,6 @@ In this blog post we read the log three ways. In summary:
  - **Push**: two acknowledgements, a bookmark that moves over contiguous indices in whole batches, and duplicates whose size you can predict; realtime is cheap for a reason.
  - **Shards**: a pure function of the user, so readers need no coordination, at the price of shards that are only as even as your users.
 
-Grab samples [02](https://github.com/fifteen02/eventstore/tree/main/samples/02-pull-stream), [03](https://github.com/fifteen02/eventstore/tree/main/samples/03-push-replayable) and [05](https://github.com/fifteen02/eventstore/tree/main/samples/05-sharded-readers), restart things at awkward moments, and watch nothing get lost. In the last post we fold the log into state and take it to production.
+Grab samples [02](https://github.com/fifteen02/eventstore/tree/main/samples/02-pull-stream), [03](https://github.com/fifteen02/eventstore/tree/main/samples/03-push-replayable) and [05](https://github.com/fifteen02/eventstore/tree/main/samples/05-sharded-readers), restart things at awkward moments, and watch nothing get lost. In the [last post]({{ site.baseurl }}/EventStore-Projections-And-Production/) we fold the log into state and take it to production.
 
 As always, stay safe, keep hacking!

@@ -1,9 +1,8 @@
 ---
-published: false
 layout: post
 title: "EventStore: From Log to State, and Into Production"
 image: /images/eventstore/logo-small.png
-date: 2026-10-13 00:03:00 +0200
+date: 2026-11-18 00:01:00 +0100
 tags: [eventstore]
 theme: events
 summary: "Fold the log into state, then run it in production."
