@@ -94,7 +94,8 @@ Referenced by number in the image list (`B4` means style B with palette 4).
 
 ## Making and filing an image
 
-1. In Gemini, send the filled-in prompt and download the full-size image.
+1. In Gemini, send the filled-in prompt and download the full-size image. Or call the model through Vertex AI with your `gcloud` login (Gemini returns 1376x768 for 16:9):
+   `POST https://aiplatform.googleapis.com/v1/projects/memy-staging/locations/global/publishers/google/models/gemini-nano-banana-2.1:generateContent` with `{"contents":[{"role":"user","parts":[{"text":"<prompt>"}]}],"generationConfig":{"responseModalities":["IMAGE"],"imageConfig":{"aspectRatio":"16:9"}}}` and `Authorization: Bearer $(gcloud auth print-access-token)`; the image is base64 in `candidates[0].content.parts[].inlineData.data`.
 2. Resize to 1800px wide and save as JPEG (quality about 82) in `images/covers/`, named after the post file, lower-case, spaces as hyphens: `2016-8-20-decision-trees.jpg`. Theme images are `theme-<key>.jpg`.
    `sips -Z 1800 -s format jpeg -s formatOptions 82 in.jpeg --out images/covers/<name>.jpg`
 3. In the post's front matter add `cover: /images/covers/<name>.jpg` and a `cover_alt:` describing the picture. Theme images go in `_data/themes.yml` as `cover:`.
@@ -112,14 +113,14 @@ Style column: style letter plus palette number (A has no palette number; it uses
 | `2016-2-14-modules.jpg` | web | E9 | three small builders each building a little house from a different material (straw bundles, wooden planks, bricks), while one giant universal crane lifts and connects all three houses together |
 | `2016-3-6-kubernetes.jpg` | infra | C2 | a big ship's helm steering a fleet of stacked shipping containers across a stylised sea; small figures repack a crate on deck and launch it in a loop |
 | `2016-3-26-language-detection.jpg` | ml | G11 | a giant hand holding a magnifying glass over a sentence made of coloured beads strung on a thread; small figures sort the beads into jars with different patterned lids |
-| `2016-4-09-language-detection-implemenation.jpg` | ml | C2 | small figures pouring beads from piles of open books into tall stacks of patterned jars, then another figure weighing a single bead necklace on a giant balance scale against the jars |
-| `2016-5-14-angular-digests.jpg` | web | D5 | a crowded looping conveyor of identical cards whirling round and round like a carousel, with a small figure holding a giant stopwatch pulling a lever to slow it down |
+| `2016-4-09-language-detection-implemenation.jpg` | ml | G11 | small figures pouring beads from piles of open books into tall stacks of patterned jars, then another figure weighing a single bead necklace on a giant balance scale against the jars |
+| `2016-5-14-angular-digests.jpg` | web | C4 | a crowded looping conveyor of identical cards whirling round and round like a carousel, with a small figure holding a giant stopwatch pulling a lever to slow it down (palette written as "a pale ivory background lit by soft daylight, with forest green and peach … Bright and airy, not dark", since C otherwise paints it dark) |
 | `2016-6-5-json-mapping.jpg` | web | E8 | loose floating curly-brace shaped clouds of data being poured by giant hands into neat moulds, which turn out tidy little statues of different shapes |
 | `2016-8-20-decision-trees.jpg` | ml | A | a giant tree whose branches split at little signposts showing weather symbols (sun, cloud, wind, rain drop); at the end of the branches hang tennis rackets and tennis balls, small figures climbing the tree |
-| `2016-10-19-functions-as-data.jpg` | fp | B4 | a giant hand swinging a glowing lasso; small figures step inside the loop and light up, others stand outside it; the lasso itself is the only container |
+| `2016-10-19-functions-as-data.jpg` | fp | F3 | a giant hand swinging a glowing lasso; small figures step inside the loop and light up, others stand outside it; the lasso itself is the only container |
 | `2016-12-11-crawl-in-akka.jpg` | actors | C7 | a swarm of small identical workers each carrying a single envelope, climbing across a giant spider web of strings that links many little floating pages, delivering them to a central desk |
 | `2017-04-04-multilingual-routing.jpg` | web | D0 | a playful city crossroads where signposts rotate and rearrange themselves as figures speaking with different coloured speech bubbles walk through |
-| `2017-06-24-fsm.jpg` | actors | E3 | a small figure walking through a row of distinct coloured rooms connected by one-way doors, each door with a mailbox; a single glowing letter being delivered once |
+| `2017-06-24-fsm.jpg` | actors | F7 | a small figure walking through a row of distinct coloured rooms connected by one-way doors, each door with a mailbox; a single glowing letter being delivered once |
 | `2017-12-13-acf-fields.jpg` | web | B8 | small figures feeding piles of form cards into a fast pneumatic tube system that shoots neat bundles out the other side, beside an old heavy cabinet being dismantled |
 | `2018-03-05-lambda-calculus.jpg` | fp | B9 | small figures building a tall tower and a bridge entirely out of identical small arch-shaped blocks, the tower spiralling up into the sky and repeating itself |
 | `2019-02-03-computational-context.jpg` | fp | C2 | a tightrope walker crossing between two cliffs, balancing a long pole with a different little box world hanging from each end: a small cloud, an empty box, a stack of cards |
@@ -129,12 +130,12 @@ Style column: style letter plus palette number (A has no palette number; it uses
 | `2021-9-6-functional-programming-to-the-max.jpg` | fp | B4 | a tangled messy workshop on the left gradually turning into a tidy modular workshop on the right, as small figures carry pieces across one step at a time |
 | `2024-6-14-cats-actors.jpg` | actors | C7 | a giant circuit board landscape where every logic gate is a little house with a figure inside, passing glowing signals out of the windows along the copper roads |
 | `2024-6-27-cats-actors-in-the-wild.jpg` | actors | D0 | two figures in two small wallet-shaped houses exchanging glowing coins through mail slots, letters and coins flying between them |
-| `2026-4-3-cats-actors-native-and-js.jpg` | actors | E3 | one small figure carrying the same suitcase stepping through three different doorways: a big engine room, a tiny compact capsule, and a frame shaped like a browser window |
+| `2026-4-3-cats-actors-native-and-js.jpg` | actors | G9 | one small figure carrying the same suitcase stepping through three different doorways: a big engine room, a tiny compact capsule, and a frame shaped like a browser window |
 | `2026-9-1-cats-actors-controlling-time.jpg` | actors | E4 | a figure holding the hands of a giant clock still, while sand timers and alarm clocks around them freeze in mid-air |
 | `2026-10-13-eventstore-introducing.jpg` | events | F10 | one long ordered ribbon of tickets flowing out of a single typewriter operated by one writer, while many small figures read along the ribbon from both sides |
 | `2026-11-10-eventstore-reading.jpg` | events | C2 | a long ribbon of tickets that splits into several parallel lanes; some figures pull tickets towards them with ropes, while a fountain pushes tickets out to others |
 | `2026-11-18-eventstore-projections-and-production.jpg` | events | D5 | small figures folding a long ribbon of tickets into a neat little building, which then glows lit up inside a busy city at night |
-| `2026-11-27-the-detector-was-not-impressed.jpg` | ml | E8 | a stern oversized inspector with a giant magnifying glass examining a page held up by a nervous small figure, a rubber stamp in the inspector's other hand |
+| `2026-11-27-the-detector-was-not-impressed.jpg` | ml | G1 | a stern oversized inspector with a giant magnifying glass examining a page held up by a nervous small figure, a rubber stamp in the inspector's other hand |
 | `2026-11-27-i-did-not-write-this-post.jpg` | ml | A | a person relaxing in an armchair while a paper cut-out double of them types on a typewriter that is fed by stacks of their old letters |
 | `2026-11-27-80000-words-of-me.jpg` | ml | F10 | a long ribbon of pages pouring from a person's hands into a small glowing machine, which grows a sprout shaped like the person's own silhouette |
 | `2026-12-06-how-sure-are-we.jpg` | ml | C7 | a person reaching into a huge glass jar full of round marbles, pulling out a handful, while behind them a long ruler-like bar shows a highlighted band; another small figure sits on the bar holding one marble to the light |
