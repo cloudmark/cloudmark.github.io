@@ -1,0 +1,69 @@
+# Publishes future-dated posts on their date.
+#
+# GitHub Pages leaves out posts whose date is still in the future, but it only rebuilds on a push, so a post
+# dated next Sunday would otherwise wait for the next push after that. Every hour this checks whether any post's
+# date (in the site's timezone) has just passed, and if so asks GitHub to rebuild Pages. To schedule a post, give it
+# a future `date:` in its front matter (and no `published: false`), then commit and push as usual.
+name: Publish scheduled posts
+
+on:
+  schedule:
+    - cron: "7 * * * *"      # every hour, at seven minutes past
+  workflow_dispatch:          # or run it by hand from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find posts whose date has just passed
+        id: due
+        run: |
+          python3 - <<'EOF'
+          import os, re, glob
+          from datetime import datetime, timedelta, timezone
+          from zoneinfo import ZoneInfo
+
+          tz = ZoneInfo(re.search(r'^timezone:\s*(\S+)', open('_config.yml').read(), re.M).group(1))
+          now = datetime.now(timezone.utc)
+          window = timedelta(hours=3)     # cron runs can be late or skipped; a repeat rebuild is harmless
+          due = []
+          for path in glob.glob('_posts/*.md') + glob.glob('_posts/*.markdown'):
+              text = open(path, encoding='utf-8').read()
+              front = text.split('---', 2)[1] if text.startswith('---') else ''
+              if re.search(r'^published:\s*false\b', front, re.M):   # drafts (a trailing comment is fine)
+                  continue
+              m = re.search(r'^date:\s*["\']?(\d{4}-\d{1,2}-\d{1,2})(?:[ T](\d{1,2}:\d{2}(?::\d{2})?))?\s*([+-]\d{2}:?\d{2})?', front, re.M)
+              if m:
+                  day, clock, off = m.groups()
+              else:
+                  name = re.match(r'(\d{4}-\d{1,2}-\d{1,2})-', os.path.basename(path))
+                  if not name:
+                      continue
+                  day, clock, off = name.group(1), None, None
+              y, mo, d = map(int, day.split('-'))
+              hh, mm, ss = (list(map(int, clock.split(':'))) + [0, 0])[:3] if clock else (0, 0, 0)
+              when = datetime(y, mo, d, hh, mm, ss)
+              if off:
+                  off = off.replace(':', '')
+                  sign = 1 if off[0] == '+' else -1
+                  when = when.replace(tzinfo=timezone(sign * timedelta(hours=int(off[1:3]), minutes=int(off[3:5]))))
+              else:
+                  when = when.replace(tzinfo=tz)
+              if now - window < when <= now:
+                  due.append('%s (%s)' % (path, when.isoformat()))
+          print('\n'.join(due) or 'Nothing due.')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('due=%s\n' % ('true' if due else 'false'))
+          EOF
+
+      - name: Rebuild GitHub Pages
+        if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
