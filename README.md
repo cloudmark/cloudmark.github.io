@@ -1,6 +1,6 @@
 # Cloudmark Blog
 
-Personal blog by Mark Galea — [cloudmark.github.io](https://cloudmark.github.io)
+Personal blog by Mark Galea — [cloudmark.me](https://cloudmark.me)
 
 Built with [Jekyll](https://jekyllrb.com/) and hosted on [GitHub Pages](https://pages.github.com/).
 
