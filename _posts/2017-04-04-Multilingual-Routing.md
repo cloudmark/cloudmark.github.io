@@ -3,13 +3,15 @@ layout: post
 title: Angular 2 - Define Routes Dynamically using UIRouter
 image: /images/ui-router/angular2.png
 theme: web
-summary: "Defining Angular routes at runtime with UIRouter."
+summary: "Angular routes are usually fixed at configuration time, which hurts when every language has its own URLs. UIRouter can declare states on the fly from a CMS sitemap, giving fully multilingual routes."
+cover: /images/covers/2017-04-04-multilingual-routing.jpg
+cover_alt: "Illustration: A playful city crossroads where signposts rotate and rearrange themselves as figures speaking with different coloured speech bubbles walk through."
 ---
 
 <img class="title" src="{{ site.baseurl}}/images/ui-router/angular2.png"/> A router is a software component responsible for creating, activating, deactivating and destroying component sub-trees. A specific subset of components selected at a certain point in time is called a _router state_ and hence one can think of a router as  a software component which synchronises the router state with what the user sees on screen (my tongue hurts!).  All possible router states are configured statically at configuration time.  At this stage a URL pattern is supplied to the router together with a declaration of the desired router state.  This approach works for the majority of cases however there are times when we would like to specify the URL pattern associated with a state declaration at runtime rather than statically.  Supporting multilingual routes is one such example.  
 
 
-#  Router Configuration and Navigation Management
+##  Router Configuration and Navigation Management
 Angular applications are composed of a hierarchy of components which are arranged on the screen through the use of a software component called a _router_. A router is usually composed of two main parts: one which handles the router configuration and another which handles navigation.  In the configuration part the user associates a URL pattern with a sub-tree of State Declarations.  During navigation the router will create and activate the State Declarations to represent a specific user state and will deactivate and destroy redundant router states. 
 
 
@@ -73,7 +75,7 @@ The new state can be depicted as follows:
 
 Now that we have a basic understanding of what parts make up a router, let us define what we mean by a static router declaration. A static router declaration is a state declaration which is bound to a URL matcher (e.g. `/games` or `/games/:gameId`) when the state declaration is defined.  Most Single Page Applications use static route declarations however there are times when we want to defer the mapping (between the URL and State Declaration) to a later point in time.  We refer to such mappings as dynamic(ally mapped) State Declarations since their mapping is deferred to a point in time before creation.  
 
-# Dynamic Router Declarations 
+## Dynamic Router Declarations 
 Our game lobby has gone viral and we are ready to take on a new market.  Next stop Sweden!  In order to be local we would like to convert our application to support both Swedish and English.  We will first create a parent `app` state which will capture the `locale` part of the URL. 
  
 ```ts
@@ -253,5 +255,5 @@ s._complete = true;
 ```
 
 
-# Conclusion
+## Conclusion
 In this post we have shown how to configure dynamic State Declarations on UIRouter in order to handle multilingual routes.  Special thanks goes to [Christopher Theilen](https://github.com/christopherthielen) for overseeing the changes required within UI Router to make this happen and for the interesting discussion around this topic .  The ideas presented in this post will be pushed onto [ui-router-ng2](https://github.com/ui-router/ng2) beta5 (currently on beta4). Stay safe and keep hacking!

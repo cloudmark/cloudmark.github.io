@@ -1,0 +1,475 @@
+// Editorial: the site after Increment's design language, set by the rules in Butterick's Practical Typography.
+// Imported last from style.scss, so it overrides the paper look. To go back: remove the import and restore the
+// layouts (index.html, _layouts/post.html).
+//
+// The language: a neutral grey page, black type, greys, and one accent per theme (its "issue" colour); no grain,
+// tints, rounded cards or shadows. Thick accent bars open and close a post's header; boxed badges and "05 | Theme"
+// tags name the issue; a dark band ends each post and closes the front.
+
+// ---------- tokens: same names, neutral values, so every figure, table and canvas follows ----------
+:root {
+  --bg: #f2f2f2; --paper: #fafafa; --ink: #111111; --prose: #1b1b1b; --soft: #3a3a3a; --grey: #5c5c5c;
+  --meta: #696969; --line: #cfcfcf; --wash: #e5e5e5; --avatar: #dedede; --code-bg: #e6e6e6; --code-dim: #5c5c5c;
+  --code-rule: #d2d2d2; --shadow: 242, 242, 242; --tint-mix: 30%; --grain-img: none; --dark-band: #141414;
+  --head-bg: #ffffff;
+  --read: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --display: 'Newsreader', 'Source Serif 4', Georgia, serif;
+}
+@mixin ed-dark {
+  --bg: #151515; --paper: #1d1d1d; --ink: #ededed; --prose: #dcdcdc; --soft: #c6c6c6; --grey: #a0a0a0;
+  --meta: #8c8c8c; --line: #343434; --wash: #212121; --avatar: #2c2c2c; --code-bg: #0e0e0e; --code-rule: #262626;
+  --shadow: 21, 21, 21; --grain-img: none; --dark-band: #0b0b0b; --head-bg: #1c1c1c;
+}
+:root[data-theme="dark"] { @include ed-dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { @include ed-dark; } }
+
+// The accent: the theme's dark text colour on a light page; its bright colour on a dark one.
+[style*="--tint"] { --acc: var(--ct, var(--c)); }
+:root[data-theme="dark"] [style*="--tint"] { --acc: var(--c); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) [style*="--tint"] { --acc: var(--c); } }
+body { background: var(--bg); }
+
+// ---------- the type roles ----------
+// Increment's hierarchy, measured from increment.com (desktop / phone), in our faces: Newsreader for feature titles
+// (the free cousin of Tiempos Headline), Source Serif 4 for reading text, Albert Sans (closest free cousin of Baton Turbo) for everything else. Every font on the site is one of these.
+// Two Practical Typography rules beat the magazine: leading stays 120-155% (not 175-185%), caps tracking 12% (not 15%).
+$phone: 760px;
+@mixin t-feature   { font: 700 50px/1.08 var(--display); letter-spacing: -.02em; @media (max-width: $phone) { font-size: 38px; } }
+@mixin t-topic     { font: 500 50px/1.1 var(--ui); letter-spacing: -.018em; @media (max-width: $phone) { font-size: 34px; } }
+@mixin t-issue     { font: 500 42px/1 var(--ui); letter-spacing: -.015em; @media (max-width: $phone) { font-size: 30px; } }
+@mixin t-issue-s   { font: 500 22px/1.05 var(--ui); letter-spacing: -.015em; }
+@mixin t-issue-xs  { font: 500 18px/1.05 var(--ui); letter-spacing: -.015em; }
+@mixin t-head      { font: 400 34px/1.2 var(--ui); letter-spacing: -.015em; @media (max-width: $phone) { font-size: 27px; } }
+@mixin t-subhead   { font: 500 23px/1.3 var(--ui); letter-spacing: -.01em; @media (max-width: $phone) { font-size: 20px; } }
+@mixin t-title     { font: 500 28px/1.25 var(--ui); letter-spacing: -.015em; @media (max-width: $phone) { font-size: 26px; } }
+@mixin t-title-s   { font: 500 21px/1.3 var(--ui); letter-spacing: -.01em; @media (max-width: $phone) { font-size: 18.5px; } }
+@mixin t-dek       { font: 400 22px/1.5 var(--ui); letter-spacing: -.01em; color: var(--grey); @media (max-width: $phone) { font-size: 19px; } }
+@mixin t-dek-s     { font: 400 16.5px/1.55 var(--read); color: var(--grey); @media (max-width: $phone) { font-size: 16px; } }
+@mixin t-caps-xl   { font: 500 24px/1.4 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--meta); @media (max-width: $phone) { font-size: 18px; } }
+@mixin t-caps      { font: 600 14px/1.5 var(--ui); letter-spacing: .12em; text-transform: uppercase; }
+@mixin t-caps-s    { font: 600 12px/1.4 var(--ui); letter-spacing: .12em; text-transform: uppercase; }
+@mixin t-tag       { font: 500 14px/1 var(--ui); letter-spacing: 0; }
+@mixin t-nav       { font: 500 16px/1 var(--ui); letter-spacing: 0; text-transform: none; }
+@mixin t-sans-s    { font: 400 15px/1.6 var(--ui); letter-spacing: 0; }
+@mixin hover-line  { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+.caps { @include t-caps; }
+.caps-xl { @include t-caps-xl; }
+.caps-s { @include t-caps-s; }
+.by { @include t-caps; display: inline-block; color: var(--ink); padding-bottom: 6px; border-bottom: 1px solid currentColor; }
+.dek { @include t-dek; margin: 0; text-wrap: pretty; }
+.new { @include t-caps-s; color: var(--acc, var(--ink)); }
+
+// ---------- header: a light bar; the latest post boxed on the left, the name in the middle, links on the right ----------
+.masthead { position: relative; z-index: 5; background: var(--head-bg); border-bottom: 0; }
+.masthead .top { position: relative; display: flex; align-items: center; gap: 12px; min-height: 96px; padding: 12px 0; }
+.latest-chip { flex: 0 1 auto; max-width: 36%; display: inline-flex; align-items: stretch; border: 1px solid var(--ink); color: var(--ink); @include t-tag; }
+.latest-chip span { display: flex; align-items: center; padding: 6px 9px; border-right: 1px solid var(--ink); @include t-caps-s; }
+.latest-chip b { display: flex; align-items: center; padding: 6px 10px; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.latest-chip svg.arrow { align-self: center; margin: 0 8px 0 -2px; }
+.latest-chip:hover { background: var(--ink); color: var(--head-bg); }
+.latest-chip:hover span { border-color: var(--head-bg); }
+// The wordmark is a logo, not a role: "cloudmark" in Instrument Serif italic, large and light, reversed out of a
+// black label hanging off the bottom of the bar, centred.
+.wordmark { position: absolute; left: 50%; bottom: -26px; translate: -50% 0; z-index: 2; display: inline-block; padding: 6px 18px 10px; background: var(--ink); color: var(--head-bg); }
+.wordmark b { display: block; font: italic 400 40px/1 'Instrument Serif', var(--display); letter-spacing: -.01em; }
+.masthead h1.logo { margin: 0; font-size: inherit; }  // the front page's h1 is the wordmark, as on Increment
+.masthead nav.mini { margin-left: auto; gap: 26px; @include t-nav; color: var(--ink); }
+.masthead nav.mini a::after { display: none; }
+.masthead nav.mini a[aria-current] { box-shadow: inset 0 -1.5px 0 var(--ink); }
+
+// ---------- footer: a dark band with every theme as an issue badge, then three short columns ----------
+.site-foot { margin-top: 96px; padding: 72px 0 40px; background: var(--dark-band); color: #a9a9a9; @include t-sans-s; }
+body:has(.more-band) .site-foot, body:has(.build-band) .site-foot { margin-top: 0; padding-top: 24px; }
+.issue-wall { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 18px; }
+.site-foot .badge { --acc: #4a4a4a; color: #ededed; transition: border-color .2s var(--ease); }
+.site-foot .badge > b { @include t-issue-xs; }
+.site-foot .badge > span { color: #9a9a9a; }
+.site-foot .badge:hover { --acc: var(--c); }
+.site-foot .badge:hover > span { color: var(--c); }
+.foot-cols { display: grid; grid-template-columns: 1fr 1.6fr 1.6fr; gap: 48px; margin-top: 72px; padding-top: 40px; border-top: 1px solid #2c2c2c; }
+.foot-cols nav { display: grid; gap: 6px; align-content: start; }
+.foot-cols h2 { @include t-caps; margin: 0 0 10px; color: #8a8a8a; }
+.foot-cols p { margin: 0; max-width: 46ch; }
+.site-foot a { color: #ededed; }
+.foot-cols p a, .foot-cols nav a { text-decoration: underline; text-decoration-color: #555; text-underline-offset: 3px; }
+.site-foot a:hover { text-decoration-color: #ededed; }
+.foot-line { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 56px 0 0; color: #8a8a8a; }
+// The sign-off in the wordmark's face, white on the dark band (the orange was left from the old look).
+.foot-line .hand { color: #ededed; font: italic 400 21px/1 'Instrument Serif', var(--display); }
+
+// ---------- the small parts ----------
+// Increment's grid: the gutter is about 6% of the window at every size (84px at 1440, 22px on a phone).
+.wide { max-width: 1600px; margin: 0 auto; padding: 0 6%; }
+.bar { display: block; width: 72px; height: 3px; background: var(--acc, var(--ink)); margin-bottom: 22px; }
+.tag { display: inline-grid; grid-template-columns: auto auto; border: 1px solid var(--acc, var(--grey)); @include t-tag; color: var(--acc, var(--grey)); }
+.tag > * { padding: 5px 8px; }
+.tag > :first-child { border-right: 1px solid var(--acc, var(--grey)); font-variant-numeric: tabular-nums; }
+.badge { display: inline-grid; grid-template-columns: auto auto; border: 1.5px solid var(--acc); color: var(--ink); }
+.badge > span { display: grid; border-right: 1.5px solid var(--acc); @include t-caps-s; color: var(--acc); }
+.badge > span > i { font-style: normal; padding: 7px 10px; }
+.badge > span > i + i { border-top: 1.5px solid var(--acc); }
+.badge > b { align-self: center; padding: 6px 14px; @include t-issue-s; }
+.sep { border: 0; border-top: 1px solid var(--line); margin: 72px 0; }
+
+// ---------- post ----------
+.article .back { margin-top: 28px; }
+.a-head { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 84px; margin-top: 56px; padding: 104px 0 100px;
+          border-top: 5px solid var(--acc, var(--ink)); border-bottom: 5px solid var(--acc, var(--ink)); }
+.article h1.pt { @include t-feature; margin: 26px 0 20px; max-width: 24ch; text-wrap: balance; }
+.a-head .dek { max-width: 42ch; }
+.article .meta { margin: 20px 0 0; @include t-sans-s; color: var(--meta); }
+.cover-art + .wide > .a-head { margin-top: 0; }
+.part-of { align-self: center; display: grid; justify-items: start; gap: 10px; }
+.part-of .badge > b { color: var(--acc); }
+.part-of .issue-doodle { display: block; width: 168px; margin-bottom: 8px; }
+.part-of .issue-doodle svg.doodle, .part-of .issue-doodle img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.part-of .caps { @include t-caps-s; color: var(--acc); }
+.cover-art img { display: block; width: 100%; height: 64vh; max-height: 660px; object-fit: cover; }
+
+// The body runs on Increment's wide grid with no sidebar: one 700px column of text (about 75 characters a line),
+// and every other section (a heading and all that follows it) steps right, as Increment's articles do.
+.a-body { padding-top: 104px; }
+.article .post { max-width: none; }
+.article .prose > *, .article .series, .article .next { max-width: 700px; }
+@media (min-width: 1080px) { .article .prose > .shift { margin-left: 320px; } }
+
+// Sub-heads: Increment's large light sans, then one step down. They are sentences, so no caps.
+// Sections are h2 (the post title is the page's only h1), sub-sections h3, then caps h4.
+.prose h2 { @include t-head; margin: 2em 0 .55em; }
+.prose h3 { @include t-subhead; margin: 1.7em 0 .4em; }
+.prose h4 { @include t-caps; margin: 1.8em 0 .4em; }
+.article .prose a { text-decoration-thickness: 1px; text-decoration-color: var(--acc, var(--c)); }
+.article .prose a:hover { background: none; text-decoration-thickness: 2px; }
+.article .prose blockquote { border-left: 2px solid var(--acc, var(--grey)); font-style: normal; }
+.prose table, .prose div.highlighter-rouge, .prose .highlight, .prose pre, .prose figure.pl .pl-out, .prose figure.pl .pl-editor, .prose img, .prose img.shot, .prose figure.bio .bio-stage { border-radius: 0; }
+.prose img.shot { box-shadow: none; }
+
+.series { border: 0; border-top: 3px solid var(--acc, var(--ink)); border-radius: 0; padding: 22px 0 0; }
+.series h2 { @include t-title-s; margin: 0 0 10px; }
+.next { gap: 32px; }
+.next a { border-radius: 0; background: none; border: 0; border-top: 3px solid var(--acc, var(--ink)); padding: 16px 0 0; }
+.next a:hover b { @include hover-line; }
+.next small { @include t-caps-s; color: var(--acc, var(--grey)); }
+.next b { @include t-title-s; }
+
+// The dark band at the end of a post: "Continue reading" and three more from the theme.
+.more-band { margin-top: 96px; padding: 96px 0; background: var(--dark-band); color: #f0f0f0; }
+.more-band > .wide > h2 { @include t-caps-xl; text-align: center; color: #9a9a9a; margin: 0 0 60px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.three > article { padding: 0 32px; border-left: 1px solid var(--line); }
+.three > article:first-child { padding-left: 0; border-left: 0; }
+.three > article:last-child { padding-right: 0; }
+.three h3 { @include t-title; margin: 16px 0 12px; text-wrap: balance; }
+.three p { @include t-dek-s; margin: 0; }
+.three h3 a:hover, .card h3 a:hover { @include hover-line; }
+.more-band .three > article { border-color: #333; --acc: var(--c); }
+.more-band .tag { display: grid; width: max-content; margin-bottom: 22px; }
+// On the dark band the issue colour is lightened for the tag's text, so every theme reads at 4.5:1 or better.
+.more-band .tag > * { color: color-mix(in srgb, var(--c) 55%, #ffffff); }
+.more-band .by { color: #f0f0f0; }
+.more-band p { color: #b5b5b5; }
+.more-band + .col footer.end { margin-top: 56px; }
+
+// ---------- home: the current issue, then every other theme as an issue, then the projects ----------
+.front { padding-bottom: 8px; }
+.ribbon { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-top: 60px; }
+// Every issue, the current one in its colour (the front page wears the current issue's accent).
+.ribbon .tag { --acc: var(--grey); }
+.ribbon .tag:hover { --acc: var(--ink); }
+.ribbon .tag.current { --acc: var(--ct); }
+:root[data-theme="dark"] .ribbon .tag.current { --acc: var(--c); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ribbon .tag.current { --acc: var(--c); } }
+.issue-cover { display: grid; justify-items: center; gap: 20px; text-align: center; padding: 44px 0 8px; }
+.issue-cover .badge > b { @include t-issue; padding: 10px 18px; }
+.issue-cover p { @include t-dek; max-width: 52ch; margin: 0; text-wrap: balance; }
+.issue-cover .more { @include t-caps; color: var(--meta); display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+.issue-cover .more:hover { color: var(--ink); }
+.lead { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 44px; margin-top: 56px; }
+.lead .art, .issue-head .art { display: block; background: var(--tintx); aspect-ratio: 3 / 2; position: relative; overflow: hidden; }
+.lead .art img, .issue-head .art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.lead .art svg.doodle, .issue-head .art svg.doodle { position: absolute; inset: 14% 25%; width: 50%; height: 72%; }
+.lead .txt { display: flex; flex-direction: column; align-items: flex-start; }
+.lead h2 { @include t-feature; margin: 26px 0 0; text-wrap: balance; }
+.lead h2 a:hover { @include hover-line; text-underline-offset: 6px; }
+.lead .dek { margin-top: auto; padding-top: 28px; }
+.lead .new { margin-left: 12px; }
+
+// Cards: Increment's story grid, three across with hairlines between.
+.card .part { @include t-caps-s; color: var(--ink); margin-right: 4px; }
+
+// An issue: a 5px bar in its colour, its cover beside its name and intro, then its cards.
+.issue { margin-top: 120px; }
+.issue-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; padding: 36px 0 56px;
+              border-top: 5px solid var(--acc, var(--ink)); }
+.issue-head.plain { grid-template-columns: 1fr; }
+.issue-head .kicker { color: var(--acc, var(--meta)); }
+.issue-title { @include t-issue; margin: 18px 0 20px; }
+.issue-title a:hover { @include hover-line; text-underline-offset: 6px; }
+// A theme's own page: the issue head is the page's h1 (a badge); its first story is a feature.
+.theme-page .issue-cover h1.badge { margin: 0; font: inherit; }
+.theme-page .issue-cover { padding-top: 76px; }
+.theme-page .issue-cover .facts { @include t-caps; color: var(--meta); margin: 0; }
+.theme-page .issue-cover .facts a { color: var(--acc); display: inline-flex; gap: 6px; align-items: center; }
+.theme-page .cards { margin-top: 56px; }
+.issue-head .intro { @include t-dek; margin: 0; max-width: 34ch; }
+.issue-head .facts { margin: 24px 0 0; color: var(--meta); }
+.issue-head .facts a { color: var(--acc, var(--ink)); display: inline-flex; gap: 6px; align-items: center; }
+.issue-head .facts a:hover { @include hover-line; }
+
+// The projects, in a band of their own.
+.build-band { margin-top: 120px; padding: 96px 0; background: var(--dark-band); color: #ededed; }
+.build-band h2 { text-align: center; color: #9a9a9a; margin: 0 0 60px; }
+.builds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.build { display: grid; align-content: start; gap: 14px; padding: 0 32px; border-left: 1px solid var(--line); color: var(--ink); }
+.build:first-child { padding-left: 0; border-left: 0; }
+.build:last-child { padding-right: 0; }
+.build img { width: 56px; height: 56px; object-fit: contain; }
+.build b { @include t-title; }
+.build > span:not(.caps) { @include t-dek-s; }
+.build-band .build { border-color: #333; color: #ededed; }
+.build-band .build > span:not(.caps) { color: #b5b5b5; }
+.build .caps { display: inline-flex; gap: 6px; align-items: center; margin-top: 6px; }
+.build:hover b { @include hover-line; }
+
+// ---------- pages (About: the masthead, with the editor's credit) ----------
+.about { padding-top: 72px; }
+.about-head { padding-bottom: 44px; border-bottom: 5px solid var(--ink); }
+.about-head .display { @include t-feature; margin: 0 0 22px; }
+.about-head .dek { max-width: 48ch; }
+.editor { display: grid; grid-template-columns: 240px minmax(0, 700px); gap: 56px; padding: 56px 0 0; }
+.editor .about-me { float: none; width: auto; margin: 0; }
+.editor h2 { @include t-title; margin: 18px 0 20px; }
+.editor .prose > :first-child { margin-top: 0; }
+.editor .links { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 28px 0 0; }
+.editor .links a:hover { @include hover-line; }
+.about-block { margin-top: 112px; }
+.about-block > h2 { margin: 0 0 48px; }
+.about .issue-wall { justify-content: flex-start; }
+.page .display { @include t-feature; padding-bottom: 28px; border-bottom: 5px solid var(--ink); display: flow-root; }
+.about-me img { border-radius: 0; box-shadow: none; border-top: 5px solid var(--ink); }
+
+// ---------- narrower screens ----------
+@media (max-width: 1079px) {
+  .a-body { max-width: 700px; margin: 0 auto; }
+  // Below the desktop grid the column is the screen: nothing in a post may be wider than it. Wide tables and code
+  // scroll inside their own box (style.scss) instead of pushing the whole page sideways.
+  .article .prose > * { max-width: 100%; }
+}
+@media (max-width: 960px) {
+}
+@media (max-width: 860px) {
+  .a-head, .lead, .issue-head { grid-template-columns: 1fr; gap: 28px; }
+  .part-of .issue-doodle { width: 120px; }
+  .three, .builds { grid-template-columns: 1fr; gap: 40px; }
+  .three > article, .build, .build:first-child, .build:last-child { padding: 0; border: 0; }
+  .sep { margin: 48px 0; }
+  .more-band, .build-band { margin-top: 72px; padding: 64px 0; }
+  .issue { margin-top: 80px; }
+  .lead .dek { padding-top: 16px; }
+}
+@media (max-width: $phone) {
+  .latest-chip { display: none; }
+  .wordmark { bottom: -16px; padding: 7px 12px 9px; }
+  .wordmark b { font-size: 22px; }
+  .masthead .top { min-height: 64px; padding: 8px 0; }
+  .foot-cols { grid-template-columns: 1fr; gap: 28px; }
+  .site-foot { margin-top: 64px; padding-top: 48px; }
+  .issue-head { padding-bottom: 40px; }
+  .about { padding-top: 44px; }
+  .editor { grid-template-columns: 1fr; gap: 28px; padding-top: 40px; }
+  .editor .about-me { width: 180px; }
+  .about-block { margin-top: 72px; }
+}
+.article .back { @include t-caps; color: var(--meta); }
+
+// ---------- themes page: Increment's Topics ----------
+.topics { padding-top: 72px; }
+.topics h1 { margin: 0; color: var(--ink); }
+.topic-rows { list-style: none; margin: 0; padding: 0; }
+.topic { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 64px; padding: 60px 0; border-bottom: 1px solid var(--line); }
+.topic:last-child { border-bottom: 0; }
+.topic header { display: grid; justify-items: start; align-content: start; gap: 18px; }
+.topic h2 { @include t-topic; margin: 0; text-wrap: balance; }
+.topic h2 a:hover { @include hover-line; text-underline-offset: 6px; }
+.topic header p { @include t-dek; margin: 0; max-width: 22ch; text-wrap: balance; }
+.topic .more { color: var(--ink); display: inline-flex; gap: 6px; align-items: center; min-height: 44px; }
+.topic .more:hover { color: var(--acc); }
+.latest-three > .caps-s { color: var(--meta); margin: 6px 0 20px; }
+.latest-three ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.latest-three time { display: block; color: var(--acc); }
+.latest-three h3 { @include t-title-s; margin: 10px 0 8px; text-wrap: balance; }
+.latest-three h3 a:hover { @include hover-line; }
+.latest-three li p { @include t-dek-s; color: var(--meta); font-size: 15.5px; margin: 0; }
+.latest-three .part { @include t-caps-s; color: var(--ink); margin-right: 4px; }
+@media (max-width: 960px) {
+  .topic { grid-template-columns: 1fr; gap: 32px; padding: 48px 0; }
+  .topic header p { max-width: 40ch; }
+}
+@media (max-width: $phone) {
+  .topics { padding-top: 44px; }
+  .latest-three ul { grid-template-columns: 1fr; gap: 28px; }
+}
+
+// ---------- square, flat: Increment has no rounded corners and no drop shadows ----------
+// One rule instead of editing every figure and post: anything inside an article (figures, buttons, notes, code,
+// tables, embedded demos and the posts' own <style> blocks), and the header buttons is square.
+// !important because several posts set radii in their own inline styles. Canvas drawings are unaffected.
+.article *, .article *::before, .article *::after, .masthead button, .skip, .fig-tip, :focus-visible { border-radius: 0 !important; }
+.prose figure.tanim .tanim-stage, .prose img.shot, .view-switch button[aria-pressed="true"] { box-shadow: none; }
+.view-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); }
+.prose figure.tanim .tanim-stage { border: 1px solid var(--line); }
+
+// ---------- archive: the one view by date ----------
+.archive { padding-top: 72px; }
+.archive > h1 { margin: 0; color: var(--ink); }
+.archive .year { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 32px; margin-top: 56px; padding-top: 28px; border-top: 5px solid var(--ink); }
+.archive .year > h2 { @include t-issue; margin: 0; font-variant-numeric: tabular-nums; }
+.archive ol { list-style: none; margin: 0; padding: 0; }
+.archive li { display: grid; grid-template-columns: 88px 168px minmax(0, 1fr) auto; gap: 24px; align-items: start; padding: 20px 0; border-top: 1px solid var(--line); }
+.archive li > time { padding-top: 4px; }
+.archive .thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tintx); }
+.archive .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.archive li:hover .thumb img { transform: scale(1.04); }
+.archive li:first-child { border-top: 0; padding-top: 6px; }
+.archive time { color: var(--meta); white-space: nowrap; }
+.archive h3 { @include t-title-s; margin: 0 0 6px; }
+.archive h3 a:hover { @include hover-line; }
+.archive li p { @include t-dek-s; margin: 0; max-width: 62ch; }
+.archive .part { @include t-caps-s; color: var(--ink); margin-right: 4px; }
+.archive .tag { justify-self: end; white-space: nowrap; }
+@media (max-width: 860px) {
+  .archive .year { grid-template-columns: 1fr; gap: 12px; }
+  .archive li { grid-template-columns: 112px minmax(0, 1fr); gap: 6px 16px; }
+  .archive li > time { grid-column: 2; grid-row: 1; padding-top: 0; }
+  .archive .thumb { grid-column: 1; grid-row: 1 / span 3; }
+  .archive li > div { grid-column: 2; }
+  .archive .tag { grid-column: 2; justify-self: start; }
+}
+@media (max-width: $phone) {
+  .archive { padding-top: 44px; }
+  .archive li p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+}
+// Wide maths scrolls inside its own line; long inline code (paths, URLs) may break anywhere rather than overflow.
+.prose .MathJax_Display, .prose .MJXp-display, .prose .MathJax_SVG_Display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.prose span.MathJax { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
+.prose :not(pre) > code { overflow-wrap: anywhere; }
+// Drafts (`published: false` in the header, shown only by the jekyll-drafts preview) wear a black stamp so they can't pass for live.
+.draft { display: inline-block; margin-left: 10px; padding: 4px 7px 3px; background: var(--ink); color: var(--bg); @include t-caps-s; vertical-align: 2px; }
+.archive time .draft { margin: 6px 0 0; display: table; }
+
+// ---------- phones, after Increment's: no menu button and no chip; the four links spread across the top of the bar,
+// the label hanging below; a thread in the issue colour runs from it to the issue badge; full-width stacked cards ----------
+@media (max-width: $phone) {
+  .a-head { padding: 56px 0 52px; margin-top: 40px; }
+  .a-body { padding-top: 56px; }
+  .masthead .top { align-items: flex-start; min-height: 96px; padding: 20px 0 0; }
+  .masthead .top nav.mini { display: flex; flex: 1; justify-content: space-between; gap: 0; margin: 0; }
+  .masthead .top nav.mini a { padding: 5px 0; }
+  .masthead .theme-btn { display: none; }
+  .wordmark { bottom: -22px; padding: 5px 14px 8px; }
+  .wordmark b { font-size: 32px; }
+  .ribbon { display: none; }
+  .issue-cover { position: relative; padding-top: 84px; }
+  .issue-cover::before { content: ""; position: absolute; left: 50%; top: 0; height: 84px; border-left: 1.5px solid var(--acc, var(--ink)); }
+  .issue-cover .badge { position: relative; background: var(--bg); }
+  .issue-cover .badge { max-width: 100%; }
+  .issue-cover .badge > b { font-size: 23px; padding: 8px 12px; min-width: 0; text-wrap: balance; }
+  .issue-cover .badge > span > i { white-space: nowrap; padding: 6px 9px; }
+  .lead { margin-top: 48px; }
+  .issue-head .art { aspect-ratio: 23 / 8; }
+}
+
+// ---------- contents at the top of long posts: numbered sections in two columns, a hairline under ----------
+.contents { max-width: 700px; margin: 0 0 56px; padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+.contents > p { color: var(--meta); margin: 0 0 18px; }
+.contents ol { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 44px; counter-reset: sec; }
+.contents li { break-inside: avoid; counter-increment: sec; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: 6px 0; }
+.contents li::before { content: counter(sec, decimal-leading-zero); @include t-caps-s; color: var(--acc, var(--meta)); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.contents a { font: 500 16.5px/1.35 var(--ui); color: var(--ink); text-wrap: pretty; }
+.contents a:hover { @include hover-line; text-underline-offset: 3px; }
+@media (max-width: $phone) { .contents ol { columns: 1; } .contents { margin-bottom: 44px; } }
+
+// ---------- story cards: Increment's issue rhythm ----------
+// Posts run in a repeating six on a six-column grid, rows divided by hairlines:
+//   k0  a feature across the row: image two-thirds, serif title and sans dek beside it (sides alternate);
+//   k1-2  two halves, each with a wide shallow image;  k3-5  three thirds, text only, under a short accent bar.
+.cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 0; }
+.card { position: relative; padding: 56px 0 64px; border-top: 1px solid var(--line); }
+.card.feature { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 84px; align-items: center; }
+.card.feature.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.card.feature.flip .art { order: 2; }
+.card.half { grid-column: span 3; }
+.card.third { grid-column: span 2; }
+.card.k1 { padding-right: 42px; } .card.k2 { padding-left: 42px; }
+.card.k3 { padding-right: 56px; } .card.k4 { padding: 56px 28px 64px; } .card.k5 { padding-left: 56px; }
+.card .art { display: block; position: relative; overflow: hidden; background: var(--tintx); }
+.card .art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.card:hover .art img { transform: scale(1.03); }
+.card .art::after { content: ""; position: absolute; z-index: 1; left: 0; bottom: 0; width: 80px; height: 5px; background: var(--acc, var(--ink)); }
+.card.half .art { aspect-ratio: 23 / 8; margin-bottom: 28px; }
+.card.feature .art { aspect-ratio: 16 / 9; }
+.card .bar { width: 80px; height: 5px; margin: 0 0 28px; background: var(--acc, var(--ink)); }
+.card h3 { @include t-title; margin: 18px 0 14px; text-wrap: balance; }
+.card h3 a:hover { @include hover-line; }
+.card p { @include t-dek-s; margin: 0; }
+.card.feature h3 { @include t-feature; margin: 22px 0 20px; }
+.card.feature p { @include t-dek; }
+.card .part { @include t-caps-s; color: var(--ink); margin-right: 4px; }
+@media (max-width: 960px) {
+  .card.feature { grid-template-columns: 1fr; gap: 28px; }
+  .card.feature.flip { grid-template-columns: 1fr; }
+  .card.feature.flip .art { order: 0; }
+  .card.third { grid-column: span 3; }
+  .card.k3, .card.k5 { padding: 56px 0 64px; } .card.k4 { padding: 56px 0 64px 42px; }
+}
+@media (max-width: $phone) {
+  .card, .card.k1, .card.k2, .card.k3, .card.k4, .card.k5 { grid-column: span 6; padding: 40px 0 44px; }
+  .card.feature .art, .card.half .art { aspect-ratio: 23 / 8; margin-bottom: 24px; }
+  .cards > .card:first-child { border-top: 0; padding-top: 8px; }
+}
+
+// ---------- a series in one place: cover beside the series name and its parts, in order ----------
+.card.series-card { grid-column: span 6; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 84px; align-items: start; }
+.series-card .art { aspect-ratio: 3 / 2; }
+.series-card .kicker { color: var(--acc, var(--meta)); }
+.series-card h3 { @include t-issue; margin: 16px 0 26px; }
+.series-card .parts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.series-card .parts li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.series-card .no { @include t-caps-s; color: var(--acc, var(--meta)); padding-top: 5px; font-variant-numeric: tabular-nums; }
+.series-card .parts a { @include t-title-s; display: block; }
+.series-card .parts a:hover { @include hover-line; }
+.series-card .parts time { display: block; margin-top: 4px; color: var(--meta); }
+.series-card .parts .draft { margin: 6px 0 0; }
+.series-card .facts { @include t-caps; margin: 22px 0 0; color: var(--meta); }
+.series-card .facts a { color: var(--acc, var(--ink)); display: inline-flex; gap: 6px; align-items: center; }
+.series-card .facts a:hover { @include hover-line; }
+@media (max-width: 960px) { .card.series-card { grid-template-columns: 1fr; gap: 28px; } }
+@media (max-width: $phone) { .series-card .art { aspect-ratio: 23 / 8; } .series-card h3 { margin-bottom: 18px; } }
+
+// ---------- the editor's note that closes a post (Increment's "About the author") ----------
+.article .editor-note { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 20px; max-width: 700px; margin: 64px 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.editor-note img { display: block; width: 72px; height: 72px; object-fit: cover; }
+.editor-note h2 { margin: 0 0 8px; color: var(--meta); }
+.editor-note p { @include t-sans-s; color: var(--grey); margin: 0; max-width: 60ch; }
+.editor-note p b { color: var(--ink); font-weight: 600; }
+.editor-note .links { @include t-caps-s; display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; }
+.editor-note .links a { color: var(--ink); display: inline-flex; gap: 6px; align-items: center; }
+.editor-note .links a:hover { @include hover-line; }
+
+// ---------- pull quotes, after Increment: mark a paragraph or quote with {: .pull} on the next line ----------
+.article .prose .pull { margin: 1.6em 0; padding: 0; border: 0; font: 400 30px/1.35 var(--ui); letter-spacing: -.012em; color: var(--acc, var(--ink)); text-wrap: balance; }
+.article .prose blockquote.pull p { font: inherit; color: inherit; margin: 0; }
+@media (max-width: $phone) { .article .prose .pull { font-size: 24px; } }
+
+// ---------- 404: a feature-sized apology ----------
+.not-found { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 64px; align-items: center; padding: 96px 6% 40px; }
+.not-found .art { display: block; aspect-ratio: 3 / 2; overflow: hidden; border-bottom: 5px solid var(--ink); }
+.not-found .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.not-found .kicker { color: var(--meta); }
+.not-found h1 { @include t-feature; margin: 16px 0 20px; text-wrap: balance; }
+.not-found .dek { margin: 0; }
+.not-found .links { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 28px 0 0; }
+.not-found .links a { display: inline-flex; gap: 6px; align-items: center; color: var(--ink); }
+.not-found .links a:hover { @include hover-line; }
+@media (max-width: 860px) { .not-found { grid-template-columns: 1fr; gap: 28px; padding-top: 64px; } }

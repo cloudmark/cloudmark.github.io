@@ -1,0 +1,26 @@
+{%- comment -%}
+  A whole series in one place: the newest part's cover beside the series name and every part in order.
+  Pass `key` (a key in _data/series.yml). Used on the front page where the series' newest part would sit.
+{%- endcomment -%}
+{%- assign sd = site.data.series[include.key] -%}
+{%- assign parts = site.posts | where_exp: "p", "p.tags contains include.key" | sort: "date" -%}
+{%- assign newest = parts | last %}
+<article class="card series-card">
+  <a class="art" href="{{ site.baseurl }}{{ parts.first.url }}" tabindex="-1" aria-hidden="true">{% if newest.cover %}<img src="{{ site.baseurl }}{{ newest.cover }}" alt="" loading="lazy">{% endif %}</a>
+  <div class="txt">
+    <span class="caps kicker">Series · {{ parts.size }} parts · {{ parts.first.date | date: "%Y" }}{% assign y1 = newest.date | date: "%Y" %}{% assign y0 = parts.first.date | date: "%Y" %}{% if y1 != y0 %}–{{ y1 }}{% endif %}</span>
+    <h3><a href="{{ site.baseurl }}{{ parts.first.url }}">{{ sd.label | remove: " series" }}</a></h3>
+    <ol class="parts">
+      {%- for sp in parts %}
+      <li>
+        <span class="no">{{ forloop.index | prepend: '0' | slice: -2, 2 }}</span>
+        <div>
+          <a href="{{ site.baseurl }}{{ sp.url }}">{{ sp.title }}</a>{% if sp.published == false %} <span class="draft">Draft</span>{% endif %}
+          <time class="caps-s" datetime="{{ sp.date | date_to_xmlschema }}">{{ sp.date | date: "%-d %B %Y" }}</time>
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+    <p class="caps facts"><a href="{{ site.baseurl }}{{ parts.first.url }}">Start at part 1 {% include arrow.html %}</a>{% if sd.url %} · <a href="{{ sd.url }}">{{ sd.project }} on GitHub {% include arrow.html %}</a>{% endif %}</p>
+  </div>
+</article>

@@ -1,0 +1,44 @@
+<figure class="fig id3">
+<svg viewBox="0 0 560 300" role="img" aria-labelledby="id3-title id3-desc">
+  <title id="id3-title">The decision tree ID3 learns for Play Tennis</title>
+  <desc id="id3-desc">Outlook at the root. Sunny leads to Humidity: high means no, normal means yes. Overcast means yes. Rain leads to Wind: strong means no, weak means yes.</desc>
+  <g class="edge">
+    <path d="M280 52 L95 128"/><path d="M280 52 L280 130"/><path d="M280 52 L465 128"/>
+    <path d="M95 172 L40 248"/><path d="M95 172 L150 248"/>
+    <path d="M465 172 L410 248"/><path d="M465 172 L520 248"/>
+  </g>
+  <g class="val">
+    <text x="178" y="88" text-anchor="middle">SUNNY</text>
+    <text x="280" y="94" text-anchor="middle">OVERCAST</text>
+    <text x="382" y="88" text-anchor="middle">RAIN</text>
+    <text x="62" y="214" text-anchor="middle">HIGH</text>
+    <text x="128" y="214" text-anchor="middle">NORMAL</text>
+    <text x="432" y="214" text-anchor="middle">STRONG</text>
+    <text x="498" y="214" text-anchor="middle">WEAK</text>
+  </g>
+  <g class="attr">
+    <rect x="215" y="10" width="130" height="42"/><text x="280" y="37" text-anchor="middle">Outlook</text>
+    <rect x="30" y="130" width="130" height="42"/><text x="95" y="157" text-anchor="middle">Humidity</text>
+    <rect x="410" y="130" width="110" height="42"/><text x="465" y="157" text-anchor="middle">Wind</text>
+  </g>
+  <g class="leaf yes"><rect x="246" y="132" width="68" height="38"/><text x="280" y="157" text-anchor="middle">Yes</text></g>
+  <g class="leaf no"><rect x="6" y="250" width="68" height="38"/><text x="40" y="275" text-anchor="middle">No</text></g>
+  <g class="leaf yes"><rect x="116" y="250" width="68" height="38"/><text x="150" y="275" text-anchor="middle">Yes</text></g>
+  <g class="leaf no"><rect x="376" y="250" width="68" height="38"/><text x="410" y="275" text-anchor="middle">No</text></g>
+  <g class="leaf yes"><rect x="486" y="250" width="68" height="38"/><text x="520" y="275" text-anchor="middle">Yes</text></g>
+</svg>
+<figcaption>The tree ID3 learns for Play Tennis. Start at the root, test the attribute in the box, follow the branch for its value, and stop at a leaf: <b>Yes</b>, play; <b>No</b>, don't.</figcaption>
+</figure>
+<style>
+  .prose figure.id3 svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; overflow: visible; }
+  .prose figure.id3 .edge path { fill: none; stroke: var(--grey); stroke-width: 1.5; }
+  .prose figure.id3 .val text { font: 600 11.5px var(--ui); letter-spacing: .12em; fill: var(--grey); paint-order: stroke; stroke: var(--bg); stroke-width: 7px; stroke-linejoin: round; }
+  .prose figure.id3 .attr rect { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+  .prose figure.id3 .attr text { font: 600 17px var(--ui); fill: var(--ink); }
+  .prose figure.id3 .leaf text { font: 700 16px var(--ui); }
+  .prose figure.id3 .leaf.yes rect { fill: var(--acc, var(--ink)); }
+  .prose figure.id3 .leaf.yes text { fill: var(--bg); }
+  .prose figure.id3 .leaf.no rect { fill: none; stroke: var(--grey); stroke-width: 1.5; }
+  .prose figure.id3 .leaf.no text { fill: var(--grey); }
+  .prose figure.id3 figcaption { text-align: center; }
+</style>

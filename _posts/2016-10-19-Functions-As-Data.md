@@ -3,13 +3,15 @@ layout: post
 title: Functions as Data
 image: /images/func_as_data/brain.png
 theme: fp
-summary: "A set library where every set is just a function."
+summary: "A set library where each set is nothing but a function that says yes or no to an element. Union, intersection and difference follow naturally, and the line between code and data starts to blur."
+cover: /images/covers/2016-10-19-functions-as-data.jpg
+cover_alt: "Illustration: A giant hand swinging a glowing lasso; small figures step inside the loop and light up, others stand outside it; the lasso itself is the only container."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/func_as_data/brain.png"/> Programming languages have evolved largely through a series of abstractions; these abstractions mostly deal with control (e.g. functions) or data.  In the post, [Houses, Arrays and Higher Order Functions]({{ site.baseurl }}/Higher-Order-Functions-On-Arrays/), we have focused on the use of functions as control elements and have delved into the concept of higher order functions.  Today we will revisit functions and focus on their use as data elements.  Using functions to represent data might seem pretty counter intuitive at first but this blurred line between functions as control elements and functions as data elements is a powerful concept.  
 
                 
-# Sets
+## Sets
 In order to illustrate how functions can be used as data elements we will create a Set library with the following operations: `union`, `intersection` and `difference`.  We will define a set using the characteristic function `T -> Boolean` i.e. a function which takes an element `T` as input and return a `true` or `false` depending on whether the element is contained within the set. Using classic OOP we can define a set as follows: 
 
 
@@ -54,7 +56,7 @@ val s2 = setOf(2, 3, 4)
 Note that even though the representation is completely different the end user consuming either library will not be exposed to the underlying details of our implementations (OOP vs Functions). To an end user (except for minor syntactic differences) these two Sets are not different from each another.  
 
 
-# Union
+## Union
 Now that we have a means of representing a set, let us implement `union` in both representations.  In the OOP approach we would implement union as follows: 
 
 ```kotlin
@@ -114,7 +116,7 @@ println(contains(union(s1, s2), 0)) // -> false
 
 Note again that the usage is very similar and an end user would find it hard to believe that the Set is implemented using functions.  
 
-# Intersection 
+## Intersection 
 Having defined `union`, `intersection` will only be one synaptic leap away.  Let's start off with the OOP version. 
 
 ```kotlin
@@ -170,7 +172,7 @@ println(contains(intersection(s3, s4), 0)) // -> false
 ```
 
 
-# Difference 
+## Difference 
 For completeness let us now implement `difference` in both representations.  In the OOP approach we would implement difference as follows: 
 
 ```kotlin
@@ -195,7 +197,7 @@ fun <T>difference(s1: (T)->Boolean, s2: (T)->Boolean): (T)->Boolean =
 
 
 
-# Set of multiple elements 
+## Set of multiple elements 
 Before we conclude I would like to give an intuition for the function
 
 ```kotlin
@@ -284,7 +286,7 @@ true
 Hence the characteristic function for the set union between `s1` and `s2` when applied to 2 has reduced to true, which is correct.    
 
 
-# Conclusion
+## Conclusion
 In this post we have looked at how we can use functions as data elements.  Using functions as a data representation might feel unnatural at first but this blurred boundary between functions as elements of control and functions as elements of data is quite powerful.  I really hope that you find this technique useful.  Stay safe and keep hacking!
 
   

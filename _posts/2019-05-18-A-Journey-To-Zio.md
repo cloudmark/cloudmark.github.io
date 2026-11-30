@@ -3,12 +3,14 @@ layout: post
 title: Performant Functional Programming to the max with ZIO
 image: /images/zio/zio.png
 theme: fp
-summary: "Rebuilding ACME's order summary with ZIO, pure and fast."
+summary: "Wile E. Coyote wants a purchase summary for every ACME customer. The same program is built imperatively, then with monad transformers, then with ZIO, which keeps it pure without paying for it at runtime."
+cover: /images/covers/2019-05-18-a-journey-to-zio.jpg
+cover_alt: "Illustration: A sleek fast train made of clean modular carriages racing through a busy warehouse of parcels, small figures loading orders in perfect order."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/zio/zio.png"/> I have been doing functional programming for quite some time in the small - `map`, `filter`, `flatMap`, `for` comprehensions, catz etc.  While I was sold on the great benefits of FP I've struggled to transition to doing FP in the large without hitting runtime overheads.  This is where [ZIO](https://github.com/scalaz/scalaz-zio) comes in the picture.  ZIO makes programming in the large simple and provides the ability to interop with other parts of the broader functional ecosystem.  In this blog post I will describe a fictitious business problem, implement it in an imperative way and rewrite the application in a functional "equivalent" using ZIO.
 
-# Acme Corp
+## Acme Corp
 Acme Corporation is a company that sells a variety of items - for a full catalogue [click here ](http://www.acme.com/catalog/acme.html).  Customers log in via their email address and order products.  Wile E. Coyote, the Product Owner, also wants customers to be able to retrieve a summary of their product purchases via their email address.
 
 Throughout our code samples, we will model our domain using these case classes: `User`, `Product` and `PurchaseHistory`.  `User` represents a logged in user, `Product` represents a purchased product and `PurchaseHistory` represents the product purchase summary for a logged in user.
@@ -20,7 +22,7 @@ case class PurchaseHistory(email: String, name: String, purchases: List[Product]
 ```
 
 
-# Imperative Solution
+## Imperative Solution
 Wile's product vision can be implemented imperatively as follows
 
 
@@ -68,7 +70,7 @@ def main(args: Array[String]): Unit = {
 Note that we have to wrap our calls with a `try/catch`, because our implementation throws exceptions.  Try `beepbeep@acme.com` and see what happens - as always Acme products explode! :boom: :fire:
 
 
-# What's the problem doc?
+## What's the problem doc?
 Imperative programming is all about procedures.  Procedures are
 
 - **Partial** - Procedures do not return values for some inputs (e.g. at times they throw exceptions).
@@ -88,7 +90,7 @@ Functional programming is all about pure functions.  Pure functions have three p
 
 Together these properties give us an incredible ability to reason about programs. [Functional Programming for Mortals](https://leanpub.com/fpmortals) is an excellent resource if you are interested in learning further about the benefits of these properties.   Let's see how we can refactor our program to get these desired properties.
 
-# Modelling Effects with Monad Transformers
+## Modelling Effects with Monad Transformers
 One approach which has been recommended in Scala community is to model such problems using [Monad Transformers](http://book.realworldhaskell.org/read/monad-transformers.html).  I'm including this technique in this blog for one reason - **to avoid it!** This technique should be avoided since it leads to slow performance and large heap-churns.  _If you are using Monad Transformers today please stop and read on [Effect Rotation](http://degoes.net/articles/rotating-effects).  Note that this technique is still better than imperative, so if you are using this technique today in production don't despair! (I'm in that spot exactly)_
 
 Let's look at the update program
@@ -159,7 +161,7 @@ implicit class SourcedEitherSyntax[A](a: A) {
 ```
 
 
-# Modelling Effects with ZIO
+## Modelling Effects with ZIO
 So a couple of weeks back I was happy coding away using Monad Stacks! Then ZIO happened! ZIO uses _horizontal effects_ - Effect Rotation - instead of _vertical effects_ which allow us to create functional code without the undesired runtime overheads. Additionally the ZIO version is concurrent-safe which means that we can freely mix concurrent / parallel operations.  Thank you [@jdegoes](https://twitter.com/jdegoes) for explaining this technique. Let's update the code
 
 
@@ -241,5 +243,5 @@ def main(args: Array[String]): Unit = {
 ```
 
 
-# Conclusion
+## Conclusion
 In this post we have looked at how we can convert an imperative program into a pure functional "equivalent" using two techniques; Monad Transformers and Effect Rotation (via ZIO).  ZIO is more than just an Effect Rotation implementation.  ZIO is a library for asynchronous and concurrent programming powered by highly-scalable, non-blocking fibers that never waste or leak resources.  ZIO will be one of the most influential libraries in the functional ecosystem. The community is also super helpful and welcoming.  Get started today - head over the [project microsite](https://scalaz.github.io/scalaz-zio/) and the [gitter channel](https://gitter.im/ZIO/Core).  As always...stay safe and keep hacking!

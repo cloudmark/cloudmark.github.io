@@ -1,0 +1,20 @@
+{%- comment -%}
+  A theme's posts as Increment's rhythm of cards (see card.html), except that a series is shown once, as a block
+  with all its parts, where its newest part would have been. Pass `posts`, newest first, and `start=-1` to
+  open with a feature (by default the run opens with two halves, after the front page's own lead).
+{%- endcomment -%}
+{%- assign shown_series = "|" -%}{%- assign n = include.start | default: 0 -%}
+{%- for p in include.posts -%}
+  {%- include series-part.html post=p -%}
+  {%- if part_key -%}
+    {%- assign mark = "|" | append: part_key | append: "|" -%}
+    {%- unless shown_series contains mark -%}
+      {%- assign shown_series = shown_series | append: part_key | append: "|" -%}
+      {% include series-block.html key=part_key %}
+    {%- endunless -%}
+  {%- else -%}
+    {%- assign n = n | plus: 1 -%}{%- assign k = n | modulo: 6 -%}{%- assign cyc = n | divided_by: 6 | modulo: 2 -%}
+    {%- if cyc == 1 -%}{%- assign fl = true -%}{%- else -%}{%- assign fl = false -%}{%- endif -%}
+    {% include card.html post=p k=k flip=fl %}
+  {%- endif -%}
+{%- endfor -%}

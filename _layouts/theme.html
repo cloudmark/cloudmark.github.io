@@ -1,0 +1,28 @@
+---
+layout: default
+---
+{%- comment -%}
+  A theme's own page, its "issue", after Increment's issue pages: the badge, intro and facts, then every post in the
+  issue rhythm (a feature first), then the other themes. One small file per theme in themes/ sets `key:`.
+{%- endcomment -%}
+{%- for t in site.data.themes -%}{%- if t.key == page.key -%}{%- assign theme = t -%}{%- assign no = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- endif -%}{%- endfor -%}
+{%- assign posts = site.posts | where: "theme", theme.key -%}
+{%- assign y1 = posts.first.date | date: "%Y" -%}{%- assign y0 = posts.last.date | date: "%Y" %}
+<div class="wide front theme-page" style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}">
+  <header class="issue-cover">
+    <h1 class="badge"><span><i>Theme {{ no }}</i><i>{% if y0 == y1 %}{{ y0 }}{% else %}{{ y0 }}–{{ y1 }}{% endif %}</i></span><b>{{ theme.name }}</b></h1>
+    <p>{{ theme.blurb }}</p>
+    <p class="caps facts">{{ posts.size }} post{% if posts.size > 1 %}s{% endif %}{% if theme.project %} · <a href="{{ theme.project_url }}">{{ theme.project }} on GitHub {% include arrow.html %}</a>{% endif %}</p>
+  </header>
+  <div class="cards">
+    {% include story-run.html posts=posts start=-1 %}
+  </div>
+  <section class="about-block" aria-labelledby="t-other">
+    <h2 class="caps-xl" id="t-other">Other themes</h2>
+    <nav class="issue-wall" aria-label="Other themes">
+      {%- for t in site.data.themes -%}{%- assign tno = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- assign n = site.posts | where: "theme", t.key -%}{%- if n.size > 0 and t.key != theme.key -%}{%- assign a0 = n.last.date | date: "%Y" -%}{%- assign a1 = n.first.date | date: "%Y" %}
+      <a class="badge" href="{{ site.baseurl }}/themes/{{ t.key }}/" style="--tint:{{ t.tint }};--c:{{ t.color }};--ct:{{ t.text }}"><span><i>Theme {{ tno }}</i><i>{% if a0 == a1 %}{{ a0 }}{% else %}{{ a0 }}–{{ a1 }}{% endif %}</i></span><b>{{ t.name }}</b></a>
+      {%- endif -%}{%- endfor %}
+    </nav>
+  </section>
+</div>

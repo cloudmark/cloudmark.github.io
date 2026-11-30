@@ -3,12 +3,14 @@ layout: post
 title: Dockerise, Deploy, Update Code, Repeat
 image: /images/kubernetes/kubernetes.png
 theme: infra
-summary: "A Spring Boot Hello World, packaged with Docker and deployed on Kubernetes."
+summary: "A Spring Boot Hello World, packaged with Docker, pushed to a private registry and run on Kubernetes in Google Container Engine. Then a rolling update ships new code without taking the app down."
+cover: /images/covers/2016-3-6-kubernetes.jpg
+cover_alt: "Illustration: A big ship's helm steering a fleet of stacked shipping containers across a stylised sea; small figures repack a crate on deck and launch it in a loop."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/kubernetes/kubernetes.png"/> At SuprNation we have been using Docker for quite a while now. [Docker](http://www.docker.io) has been an amazing tool in our arsenal - it has enabled us to package and deploy microservices without having to worry about inconsistencies (library, servers, OS) between live, staging and dev environments.  In this post we will create a simple Java/Spring application, container-ise it using Docker, and deploy it on [Google Cloud Platform](https://cloud.google.com/) using [Kubernetes](http://kubernetes.io/).  
 
-# Setting things up
+## Setting things up
 We will start our adventure into the Docker/Kubernetes world by creating a simple _Hello World_ application in Java. We shall bootstrap our application using the [Spring Initializr](http://start.spring.io/) project. So let's head over to the [Spring Initializr](http://start.spring.io/) site, type in a `Group` and an `Artifact` name and hit the Generate Project button. 
 
 
@@ -64,7 +66,7 @@ Now, fire up your favourite browser and navigate to [http://localhost:8080/](htt
 
 <img class="step"  src="{{ site.baseurl }}/images/kubernetes/step3.png"/>
 
-# Dockerising our Application
+## Dockerising our Application
 Having created our simple application, we will now Docker-ise it by creating a `Dockerfile`.  A `Dockerfile` is a text document that contains instructions/commands which a user can execute in a terminal to assemble an image.  Docker can automate this process by reading through the `Dockerfile` and create an image automatically.  For a complete reference on `Dockerfile` you can have a look over [here](https://docs.docker.com/engine/reference/builder/).  
 
 In the `hello-world` folder create an empty `Dockerfile` text file and add the following: 
@@ -131,7 +133,7 @@ docker ps
 <img class="step"  src="{{ site.baseurl }}/images/kubernetes/step7.png"/>
 
 
-# Setting Up Google Container Engine
+## Setting Up Google Container Engine
 Having Docker-ised our application and tested that it works in a dev environment (our local machines) let us now deploy on our live environment. For our live setup we are going to use [Google Cloud Platform (GCP)](https://cloud.google.com/), specifically the [Container Engine](https://cloud.google.com/container-engine/) product within this ecosystem. To get started create an account with GCP - there is a [$300 credit](https://cloud.google.com/free-trial/) which will be more than enough to complete this exercise together.  
 
 After signup create a project - in our case we are going to create a `helloworld` project.  
@@ -158,7 +160,7 @@ For this exercise we will create a simple one machine cluster as follows:
 Besides creating the Kubernetes cluster to run and orchestrate our Docker images, the following step also sets up a private [Docker Repository](https://cloud.google.com/container-registry/docs/) where we can push our Docker images which we want to deploy.  
  
  
-# Preparing for the Push
+## Preparing for the Push
 First thing we need to do is to download and set up the [Google Cloud SDK](https://cloud.google.com/sdk/). On OSX we can use the following commands: 
 
 
@@ -203,7 +205,7 @@ gcloud container clusters get-credentials kubernetes-cluster
 ```
 
 
-# Pushing to the Remote Private Docker Repository
+## Pushing to the Remote Private Docker Repository
 The hard work is over.  Now let us deploy our application.  First thing we need to do is to push the `hello-world-v1.0.0` image to our private repository.  Note that each compute cluster will come with its own private repository.  Pretty neat! To push the image to the remote repository run the following commands: 
 
 ```
@@ -219,7 +221,7 @@ Visually you can view all your docker images by navigating to the Container Regi
 <img class="step"  src="{{ site.baseurl }}/images/kubernetes/step15.png"/>
 
 
-# Running our Application
+## Running our Application
 So far we have created a Kubernetes cluster and pushed our application to the private Container Registry present on this cluster.  Before we continue I would recommend reading the [Container Engine documentation](https://cloud.google.com/container-engine/) since this will give you a better understand of the commands we are going to use.  For the impatient ones, you can simply type in the commands and return to the documentation later on. 
  
 Running our application is easy - just run the following command in your terminal window: 
@@ -250,7 +252,7 @@ In this case we got assigned the ephemeral IP 104.155.26.153.  Let's see our dep
 
 
 
-# Updating our application
+## Updating our application
 Let us now update our application to display "Hello Universe!" instead of "Hello World!" by updating the file `HelloworldApplication.java` as follows: 
 
 ```java
@@ -318,7 +320,7 @@ What we need to do now is to run the following commands:
           
 
 
-# Conclusion 
+## Conclusion 
 Before concluding it is important to stress out that Kubernetes is but **one way** how we can orchestrate Docker containers.  There are other tools out there e.g. [Rancher](http://www.rancher.io) which can achieve the same outcome.  Similarly Docker is only but one container specification - others like [rkt](https://github.com/coreos/rkt) (rocket)  can achieve similar results. 
 
 The take-home message from this post should be the concept of containerising your deployment - we create an application, containerise it to isolate the inconsistencies and deploy it on a cluster / machine which understands the container specification.   If you haven't started using this workflow I urge you to invest some time and give it a spin; I'm pretty sure you will not regret it.  Stay safe and keep hacking!

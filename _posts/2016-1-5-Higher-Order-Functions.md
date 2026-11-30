@@ -3,13 +3,15 @@ layout: post
 title: Higher Order Functions in Practice 
 image: /images/lambda.jpg
 theme: fp
-summary: "What a higher order function is, shown in JavaScript."
+summary: "Summing integers, cubes and factorials starts as three near-identical functions. A higher order function folds them into one, showing how JavaScript's first-class functions simplify everyday code."
+cover: /images/covers/2016-1-5-higher-order-functions.jpg
+cover_alt: "Illustration: A giant hand feeding a small machine into a bigger machine, which then stamps out shapes on a conveyor; machines that take machines as parts, small figures operating levers."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/lambda.jpg"/>
 One of the best features that Javascript has to offer is that it treats functions as **first class** citizens.  In fact one could argue (without causing a huge flame war) that Javascript is to date, one of the most widespread functional language.  In this post I will explain what a higher order function is and illustrate how we can make use of higher order functions to simplify our code. 
 
-# Summing things up! 
+## Summing things up! 
 Imagine you are given the task of writing a function which computes the sum of integers between `a` and `b` (inclusive).  You open up your favourite editor (vim!) and quickly write the `sumInts` function using recursion as follows:
 
 ```javascript
@@ -85,7 +87,7 @@ function sumFactorials(a, b) {
   return sum(factorial, a, b);
 }
 ```       
-# Anonymous Functions
+## Anonymous Functions
 Passing functions as parameters leads to the creation of many small functions.   This is tedious and is not something we do with other value types.  Let us for example consider how we would implement a simple "hello world" in Javascript.   One could implement it as follows: 
 
 ```javascript
@@ -116,7 +118,7 @@ function sumCubes(a, b) {
 Since <code>sumFactorial</code> makes use of the <code>factorial</code> function which is recursive we cannot write it down using an <b>anonymous functions</b> (or at least not as succinctly).  Be careful not to go overboard with anonymous functions; only use them when necessary. 
 </div>
 
-# Parameter Groups
+## Parameter Groups
 Look closely at the function definitions we just defined. 
 
 ```javascript

@@ -4,24 +4,26 @@ title: Typed Actors in Action - Exploring Cats-Actors with Alice and Bob
 tags: [cats-actors]
 image: /images/cats-actors/logo-small.png
 theme: actors
-summary: "Typed actors in Cats-Actors 2.0, through Alice and Bob's wallet transfers."
+summary: "Alice sends Bob money through wallet actors and a transaction actor, built with the typed actors in Cats-Actors 2.0. Messages are checked at compile time, so fewer mistakes are left waiting for runtime."
+cover: /images/covers/2024-6-27-cats-actors-in-the-wild.jpg
+cover_alt: "Illustration: Two figures in two small wallet-shaped houses exchanging glowing coins through mail slots, letters and coins flying between them."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/cats-actors/transaction-2.png"/>
 Today marks an exciting milestone with the release of Cats-Actors 2.0.0-RC1. This version introduces typed actors, a feature that the community has eagerly awaited. To showcase this new capability, we'll walk through a classic example of handling wallet transactions between two users, Alice and Bob.
 So, sit back and relax as we explore how Alice sends money to Bob using typed actors in Cats-Actors. 
 
-## Meet Alice and Bob
+### Meet Alice and Bob
 
 Alice and Bob are best friends and tech enthusiasts who often lend and borrow money from each other. Today, Alice needs to send some money to Bob to settle a shared expense. To handle this transaction, they decide to use the latest release of Cats-Actors, excited to explore its new typed actors feature.
 
 Typed actors ensure type-checked message passing at compile time, reducing runtime errors. Alice and Bob will create wallet actors to manage their balances and use a transaction actor to coordinate the money transfer from Alice's wallet to Bob's. 
 
 
-## Setting Up Your Project
+### Setting Up Your Project
 To begin working with typed actors in Cats-Actors, you'll need to set up your Scala project to include the necessary dependencies and explore the framework's resources.
 
-### Adding Dependencies
+#### Adding Dependencies
 
 First, ensure your Scala project is configured to fetch dependencies from JitPack, a popular repository for GitHub-hosted projects. Add the following lines to your build.sbt file:
 
@@ -38,7 +40,7 @@ Visit the [Cats-Actors GitHub repository](https://github.com/suprnation/cats-act
 > Note to view and run all code samples discussed in this blog post, clone the [GitHub repository](https://github.com/cloudmark/cats-actor-sample).
 
 
-## The WalletActor: Managing Alice and Bob's Wallets :bank:
+### The WalletActor: Managing Alice and Bob's Wallets :bank:
 
 The `WalletActor` is responsible for managing commands related to wallet operations, including retrieving balances, depositing funds, and withdrawing funds. It ensures robustness by strictly typing its `receive` operations to handle only `Command` messages, thereby preventing runtime errors. Let's delve into how it works.
 
@@ -98,7 +100,7 @@ object WalletActor {
 }
 ```
 
-### Breaking Down the WalletActor
+#### Breaking Down the WalletActor
 
 The `WalletActor` handles three main commands:
 
@@ -127,13 +129,13 @@ Responses include the current balance and a transaction failure message if somet
 
 The create method initializes the `WalletActor` with a starting balance of 0. Its `receive` method is strictly typed to handle only `Command` messages, ensuring type safety and minimizing runtime errors.
 
-## The TransactionActor: Coordinating the Transfer :money_mouth_face:
+### The TransactionActor: Coordinating the Transfer :money_mouth_face:
 
 With Alice and Bob's wallets all set, it's time to master the art of money transfer. The `TransactionActor` takes on the pivotal role of seamlessly managing transactions between them.
 
 Before we dive into the code, let's explore the intricate workings of the transaction state machine.
 
-### The Transaction State Machine 🤖
+#### The Transaction State Machine 🤖
 
 The `TransactionActor` takes charge of orchestrating the flow of a transaction between two wallets. The process involves the following states:
 
@@ -163,7 +165,7 @@ stateDiagram
 </div>
 
 
-### Implementing the TransactionActor
+#### Implementing the TransactionActor
 With the state machine as our guide, let's roll up our sleeves and bring the `TransactionActor` to life!
 
 ```scala
@@ -221,7 +223,7 @@ object TransactionActor {
 }
 ```
 
-# Lights, Camera, Action! :clapper:
+## Lights, Camera, Action! :clapper:
 It's showtime for our main application! Here, we'll orchestrate the entire ensemble: setting up the actor system, casting wallet actors for Alice and Bob, and kickstart a thrilling transaction between them. Plus, we've got a backstage reporter actor to capture all the action and reactions!
 
 ```scala
@@ -255,14 +257,14 @@ object Main extends IOApp {
 }
 ```
 
-### The Workflow: Step by Step :rocket:
+#### The Workflow: Step by Step :rocket:
 
 1. **Initialization**: The `ActorSystem` is set up, and a `reporter` actor is created to log actions and results.
 2. **Creating Wallets**: Wallet actors for Alice and Bob are created, and an initial deposit is made to Alice.
 3. **Transaction Coordination**: A `TransactionActor` is created to manage the transfer of 100 units from Alice's wallet to Bob's. The coordinator sends a withdrawal request to Alice's wallet and, upon confirmation, sends a deposit request to Bob's wallet.
 4. **Logging Results**: The `reporter` actor logs the balance of each wallet after the transaction is complete.
 
-### Sample Output and Logs Explanation :log:
+#### Sample Output and Logs Explanation :log:
 Below is a snapshot of what you might see when running the application, along with detailed explanations for each log entry:
 
 ```bash
@@ -286,7 +288,7 @@ Below is a snapshot of what you might see when running the application, along wi
 - `[bob-actor] Deposited 100 to bob. New balance: 100.0`: Bob's wallet receives the deposit.
 - `~~~ [Tx: alice->bob::1] => Deposit to [bob-actor] confirmed.  Killing actor - transaction complete! ~~~`: The transaction actor confirms the deposit and completes the transaction.
 
-# Conclusion :tada:
+## Conclusion :tada:
 With the release of Cats-Actors 2.0.0-RC1, typed actors bring a new level of safety and clarity to actor-based programming in Scala. This example demonstrated a classic Alice-to-Bob transaction, showcasing the simplicity and effectiveness of typed actors. Whether you’re building simple applications or complex distributed systems, typed actors can help you write more reliable and maintainable code.
 
 Try it out for yourself, and explore the possibilities that typed actors open up in your projects! :rocket:

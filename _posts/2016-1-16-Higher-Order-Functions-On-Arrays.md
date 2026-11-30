@@ -3,7 +3,9 @@ layout: post
 title: Houses, Arrays and Higher Order Functions
 image: /images/home.png
 theme: fp
-summary: "Mapping, filtering and reducing a street of houses with higher order functions."
+summary: "Filter, map and reduce, put to work on a dataset of house listings. Four-bedroom houses in Cambria or the average listing price take a few composed functions, and maybe turn up a dream home."
+cover: /images/covers/2016-1-16-higher-order-functions-on-arrays.jpg
+cover_alt: "Illustration: A street of small colourful houses on a conveyor belt; one figure sifts some houses through a giant sieve, another repaints each house as it passes, and a third gathers them all into one big house."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/home.png"/>
@@ -13,7 +15,7 @@ than its iterative (and less evolved) cousin. In this post we are going to apply
 Who knows maybe this techniques will help you find your dream home!
 
 
-# Dataset
+## Dataset
 The dataset we are going to use throughout this example can be downloaded from [here]({{site.baseurl}}/data/realestatedata.js).  This dataset contains the following fields [^1]:
  
 - __MLS__: Multiple listing service number for the house (unique ID).
@@ -27,7 +29,7 @@ The dataset we are going to use throughout this example can be downloaded from [
 
 
 
-# Filtering the data
+## Filtering the data
 As a first exercise, let us find _all houses in Cambria which have four bedrooms_ [^2]: 
 
 ```javascript
@@ -141,7 +143,7 @@ filter(REALESTATE_DATA,
     (house) => house['price-sq-ft'] < 20 );
 ```
 
-# Mapping Data 
+## Mapping Data 
 Now that we have an array of objects representing the houses produced 
 by filtering the `REALESTATE_DATA`, we want to produce an array with _just the 
 **MLS** attribute_.  Let us do this on the *Cambria filter* we defined earlier: 
@@ -224,7 +226,7 @@ housesInCambriaFilterData.map((house) => house.mls);
 lowPricePerSquareFootData.map((house) => house['price-sq-ft']);
 ```
 
-# Composing Filter and Map 
+## Composing Filter and Map 
 Higher Order Functions start to shine when we need to **compose** functions.  In fact 
 the above code can be written without the use of the intermediate 
 variables `housesInCambriaFilterData` and `lowPricePerSquareFootData`:
@@ -255,7 +257,7 @@ REALESTATE_DATA.filter((house) => house['price-sq-ft'] < 20)
 ```
 
 
-# Reduce
+## Reduce
 Another common operation is the computation of a single value from array elements. 
 The higher order function that represents this pattern is called **reduce** or sometimes **fold**. 
 `reduce` can be implemented as follows: 

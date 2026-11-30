@@ -1,0 +1,106 @@
+<script>
+  // Interactive figures: any mark with data-tip shows it on hover, tap or keyboard focus;
+  // a legend item (.lg) picks out its series in that figure and fades the rest, and picking it again shows all.
+  (function () {
+    var tip = document.createElement('div');
+    tip.className = 'fig-tip'; tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    var current = null;
+    function place(x, y) {
+      var w = tip.offsetWidth, h = tip.offsetHeight, pad = 12;
+      var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+      var top = y - h - pad < 8 ? y + pad + 8 : y - h - pad;
+      tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    }
+    function show(el, x, y) {
+      current = el; tip.textContent = el.getAttribute('data-tip'); tip.classList.add('on');
+      if (x == null) { var r = el.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top; }
+      place(x, y);
+    }
+    function hide() { current = null; tip.classList.remove('on'); }
+    document.querySelectorAll('.fig-svg').forEach(function (svg) {
+      svg.addEventListener('pointerover', function (e) { var h = e.target.closest('.hit'); if (h) show(h, e.clientX, e.clientY); });
+      svg.addEventListener('pointermove', function (e) { if (current && e.target.closest('.hit') === current) place(e.clientX, e.clientY); });
+      svg.addEventListener('pointerout', function (e) { if (e.target.closest('.hit') && e.pointerType !== 'touch') hide(); });
+      svg.addEventListener('focusin', function (e) { var h = e.target.closest('.hit'); if (h) show(h); });
+      svg.addEventListener('focusout', hide);
+      svg.addEventListener('click', function (e) {
+        var h = e.target.closest('.hit');
+        if (h) { if (current === h && e.pointerType === 'touch') hide(); else show(h, e.clientX, e.clientY); return; }
+        var lg = e.target.closest('.lg'); if (lg) pick(svg, lg);
+      });
+      svg.addEventListener('keydown', function (e) {
+        var lg = e.target.closest('.lg');
+        if (lg && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(svg, lg); }
+        if (e.key === 'Escape') hide();
+      });
+    });
+    function pick(svg, lg) {
+      var ser = lg.getAttribute('data-ser'), on = lg.getAttribute('aria-pressed') !== 'true';
+      svg.querySelectorAll('.lg').forEach(function (g) {
+        g.setAttribute('aria-pressed', on && g === lg ? 'true' : 'false');
+        g.classList.toggle('dim', on && g !== lg);
+      });
+      svg.querySelectorAll('[class*="ser-"]').forEach(function (el) {
+        if (el.closest('.lg')) return;
+        el.classList.toggle('dim', on && !el.classList.contains(ser));
+      });
+    }
+    document.addEventListener('scroll', hide, { passive: true });
+
+    // How a run is tested: a stepper over the protocol figure. Each step adds a class (on1…on5) that CSS reveals or moves;
+    // step 2 walks through the three iterations. Plays once when it scrolls into view; reduced motion shows every step.
+    document.querySelectorAll('figure.anim').forEach(function (fig) {
+      var svg = fig.querySelector('.fig-svg'), steps = fig.querySelectorAll('.anim-steps li'), last = steps.length;
+      var out = fig.querySelector('.anim-pos'), play = fig.querySelector('[data-act="play"]');
+      var val = svg.querySelector('.val-read'), score = svg.querySelector('.score-read');
+      var vals = (fig.getAttribute('data-val') || '').split(','), test = fig.getAttribute('data-test');
+      var step = 0, timer = null, iterTimers = [];
+      var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      svg.classList.add('proto');
+      function iterations(animate) {
+        iterTimers.forEach(clearTimeout); iterTimers = [];
+        var its = svg.querySelectorAll('.iter');
+        its.forEach(function (r) { r.classList.remove('cur', 'done'); });
+        function at(k) {
+          its.forEach(function (r, i) { r.classList.toggle('done', i < k); r.classList.toggle('cur', i === k); });
+          val.textContent = 'best validation AU-PRC so far: ' + vals.slice(0, k + 1).reduce(function (a, b) { return Math.max(a, +b); }, 0).toFixed(3);
+        }
+        if (!animate) { at(2); its.forEach(function (r) { r.classList.remove('cur'); r.classList.add('done'); }); return; }
+        [0, 1, 2].forEach(function (k) { iterTimers.push(setTimeout(function () { at(k); }, 150 + k * 900)); });
+      }
+      function render(animate) {
+        for (var k = 1; k <= last; k++) { svg.classList.toggle('on' + k, k <= step); svg.classList.toggle('at' + k, k === step); }
+        svg.classList.toggle('stepping', step > 0 && step < last + 1);
+        var li = steps[step - 1], t = svg.querySelector('.step-title'), sub = svg.querySelector('.step-sub');
+        if (t) t.textContent = li ? 'Step ' + step + ' · ' + li.getAttribute('data-title') : fig.getAttribute('data-intro');
+        if (sub) sub.textContent = li ? li.getAttribute('data-sub') : fig.getAttribute('data-intro-sub');
+        steps.forEach(function (li, i) { li.classList.toggle('cur', i + 1 === step); li.classList.toggle('done', i + 1 < step); });
+        out.textContent = step ? 'Step ' + step + ' of ' + last : 'Ready';
+        if (step >= 2) iterations(animate && step === 2); else { iterTimers.forEach(clearTimeout); val.textContent = ''; svg.querySelectorAll('.iter').forEach(function (r) { r.classList.remove('cur', 'done'); }); }
+        score.textContent = '';
+        if (step >= 5) iterTimers.push(setTimeout(function () { score.textContent = 'test AU-PRC ' + test; }, animate ? 1100 : 0));
+      }
+      function go(n, animate) { step = Math.max(0, Math.min(last, n)); render(animate); }
+      function stop() { clearInterval(timer); timer = null; play.textContent = 'Play'; play.setAttribute('aria-pressed', 'false'); }
+      function start() {
+        if (step >= last) go(0, true);
+        play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true');
+        go(step + 1, true);
+        timer = setInterval(function () { if (step >= last) return stop(); go(step + 1, true); }, 3600);
+      }
+      fig.querySelector('[data-act="play"]').addEventListener('click', function () { timer ? stop() : start(); });
+      fig.querySelector('[data-act="next"]').addEventListener('click', function () { stop(); go(step + 1, !still); });
+      fig.querySelector('[data-act="prev"]').addEventListener('click', function () { stop(); go(step - 1, false); });
+      steps.forEach(function (li, i) { li.addEventListener('click', function () { stop(); go(i + 1, !still); }); });
+      fig.classList.add('js');
+      if (still) { go(last, false); return; }
+      go(0, false);
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: .6 });
+        io.observe(svg);
+      }
+    });
+    document.addEventListener('click', function (e) { if (!e.target.closest('.hit')) hide(); });
+  })();
+</script>

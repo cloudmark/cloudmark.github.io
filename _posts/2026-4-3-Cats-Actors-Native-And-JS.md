@@ -4,7 +4,9 @@ title: "Cats-Actors 2.1.0 Goes Cross-Platform"
 tags: [cats-actors]
 image: /images/cats-actors/logo-small.png
 theme: actors
-summary: "One actor codebase on the JVM, as a native binary, and in the browser."
+summary: "Cats-Actors 2.1.0 runs one actor codebase on the JVM, as a native binary and in the browser. A token races round a ring of actors, then eight monkeys throw bananas right on the page."
+cover: /images/covers/2026-4-3-cats-actors-native-and-js.jpg
+cover_alt: "Illustration: One small figure carrying the same suitcase stepping through three different doorways: a big engine room, a tiny compact capsule, and a frame shaped like a browser window."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
@@ -322,7 +324,7 @@ npm install && npm run dev
 ```
 
 
-# Conclusion :tada:
+## Conclusion :tada:
 
 The same actor. The same `receive`. The same `!`. Running on a JVM, compiled to a native binary, or animating a banana war in your browser. That is Cats-Actors now.
 

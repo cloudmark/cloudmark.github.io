@@ -3,12 +3,14 @@ layout: post
 title: Decision Trees with Kotlin
 image: /images/kotlin/kotlin.png
 theme: ml
-summary: "Learning \"Play Tennis\" with a decision tree written in Kotlin."
+summary: "An ID3 decision tree in Kotlin that learns when to play tennis, from Tom Mitchell's classic example. Entropy and information gain decide each split, and Kotlin features like delegated properties keep the code short."
+cover: /images/covers/2016-8-20-decision-trees.jpg
+cover_alt: "Illustration: A giant tree whose branches split at little signposts showing weather symbols (sun, cloud, wind, rain drop); at the end of the branches hang tennis rackets and tennis balls, small figures climbing the tree."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/kotlin/kotlin.png"/> It has been quite a while since my last post; things have been pretty busy in preparation for the launch of our new product [VoodooDreams](https://www.voodoodreams.com). Now that we have shipped our baby, I am super eager to try out [Kotlin](https://www.kotlinlang.org/) - a new programming language from JetBrains targeting the JVM.  One interesting aspect about Kotlin (similar to Scala and other JVM-based languages) is that it treats functions as first class citizens (_IMO Functional Interfaces just patch the gap_).  In order to try out this language we will create a Decision Tree Learning algorithm which is one of the most used and practical methods for learning inductive inference.  
 
-# Learning as a Task
+## Learning as a Task
 In order to ground our discussion, we will consider the example of learning the concept "Play Tennis". _Note that this example has been adapted from the book - [Machine Learning by Tom Mitchell](https://www.amazon.de/Machine-Learning-McGraw-Hill-Computer-Science/dp/0070428077/ref=sr_1_1?ie=UTF8&qid=1471686003&sr=8-1&keywords=machine+Learning+Tom+Mitchell)_.  The table below represents a list of positive and negative examples which we will use to induce a general function. This will be our training DataSet \\(D\\).  
 
 
@@ -61,10 +63,10 @@ val D = listOf(
 )
 ```
 
-# Decision Trees Representation 
+## Decision Trees Representation 
 Having represented our DataSet we will now focus on how to represent the Decision Tree built by using the ID3 algorithm.  This algorithm is but one in the family of Decision Tree Learning Algorithms; a family of algorithms which are great at approximating discrete-valued target functions.  The output of the ID3 algorithm is a decision tree which can be represented visually as follows: 
  
-<img class="step minimal" style="width: 50%" src="{{ site.baseurl }}/images/kotlin/ID3.png"/>
+{% include figs/id3-tree.html %}
 
 In order to classify (predict) a new instance, we will start off at the root of the tree, test the attribute specified and then move down the tree branch corresponding to the value of the attribute.  This process is repeated until a leaf node is reached. 
 
@@ -120,7 +122,7 @@ $$
 \end{eqnarray} 
 $$
 
-# Classifying New Exemplars.  
+## Classifying New Exemplars.  
 
 The advantage of using a sealed class is that it will make the implementation of the `classify` function more succinct.  When paired with the [When Expression](https://kotlinlang.org/docs/reference/control-flow.html#when-expression) feature, sealed classes give us rudimentary pattern matching capabilities .  _It would be great to see proper pattern matching support in the coming Kotlin releases._  The implementation of the `classify` function is as follows: 
 
@@ -142,10 +144,10 @@ class ID3() {
 Note that we are using the [Companion Object](https://kotlinlang.org/docs/reference/object-declarations.html) feature of Kotlin.  If you have never seen Companion objects before you can think of them as `public static` methods on the ID3 class. Another feature which we are using is the [Smart Cast](https://kotlinlang.org/docs/reference/typecasts.html) feature.  This feature will automatically type cast a variable after using the `is` checks.  In this case after the `is Tree.Leaf` expression evaluates to true, tree will automatically be cast to `Tree.Leaf`.  
 
 
-# Building the Tree
+## Building the Tree
 Now that we have represented our decision tree and learnt how to classify new exemplars, let us take on the task of building a tree from the example data.  The most important question to ask when building a decision tree is "Which Attribute Is the Best Classifier?". What we would like to determine is which attribute is the best attribute to classify items at a certain level in the tree, or better, which item gives us the best _information gain_.  
 
-## Entropy
+### Entropy
 In order to determine information gain we start off by looking at entropy which measures the (im)purity of an arbitrary collection of examples.  Given a collection of elements \\(S\\) containing only positive and negative items, entropy is measured by: 
 
 \\[
@@ -176,7 +178,7 @@ fun entropy(positive: Double, negative: Double, total: Double = positive + negat
 ```
     
 
-# Information Gain  
+## Information Gain  
 Now that we have defined Entropy as an (im)purity measure, we can answer the question "Which Attribute Is The Best Classifier?".  This measure is called _Information Gain_ - you can think of this value as the expected reduction in entropy or the expected number of bits saved if we had to encode the classification using the particular attribute.  The Information Gain of an attribute \\(A\\) is defined as: 
 
 $$
@@ -224,7 +226,7 @@ extractor: (DataPoint) -> Pair<String, Boolean>
  
 is a function which will be called on the dataset \\(S\\) to extract the information required - the value of the wind property and the classification result.  The `!!` is an indication to Kotlin that we are 100% sure that this property will not be null.  
 
-# ID3 Tree
+## ID3 Tree
 Now that we have all the pieces of our puzzle ready, we will write the `build` function which will create the ID3 Tree. To understand what is going on, I will use a literate programming approach.  Below you will find the listing of the build `function`. 
 
 ```kotlin
@@ -332,7 +334,7 @@ return Tree.Node(attribute, children)
 Note that `it.first` will contain the attribute value (e.g. Sunny) whilst the it.second contains the DataSet subset.  
 
 
-# Conclusion
+## Conclusion
 In this post we have looked at some of Kotlin's key features and we have used these to build an ID3 decision tree.  If you are further interested in learning about Kotlin I'd suggest you have a look at the [reference guide](https://kotlinlang.org/docs/reference/).  If you are interested in learn more about Decision Tree Learning consider buying the book linked above.  It is an absolute classic! Stay safe and keep hacking!
 
   

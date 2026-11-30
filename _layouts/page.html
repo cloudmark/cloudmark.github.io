@@ -1,12 +1,58 @@
 ---
 layout: default
 ---
+{%- if page.editor -%}
+{%- comment -%}
+  The About page as a masthead, after Increment's: what the publication is, then the editor's credit and note
+  (the page's own text), then the projects and every theme.
+{%- endcomment -%}
+{%- assign theme_count = 0 -%}{%- for t in site.data.themes -%}{%- assign n = site.posts | where: "theme", t.key -%}{%- if n.size > 0 -%}{%- assign theme_count = theme_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign first_year = site.posts.last.date | date: "%Y" %}
+<div class="wide about">
+  <header class="about-head">
+    <h1 class="display">About {{ site.brand }}</h1>
+    <p class="dek">{{ site.brand }} is a blog of long, hands-on tutorials with runnable code: functional programming, actors, event logs, infrastructure and machine learning, and the open-source tools built along the way. Written in Malta since {{ first_year }}: {{ site.posts.size }} posts in {{ theme_count }} themes.</p>
+  </header>
+
+  <section class="editor" aria-labelledby="t-editor">
+    <figure class="about-me"><img src="{{ site.baseurl }}/images/about-portrait.webp" width="640" height="640" alt="{{ site.name }}"></figure>
+    <div>
+      <span class="by">Editor</span>
+      <h2 id="t-editor">{{ site.name }}</h2>
+      <div class="prose">
+        {{ content }}
+      </div>
+      <p class="caps links">
+        <a href="https://github.com/{{ site.footer-links.github }}">GitHub</a>
+        <a href="https://mastodon.social/@{{ site.footer-links.mastodon }}">Mastodon</a>
+        <a href="https://www.linkedin.com/in/{{ site.footer-links.linkedin }}">LinkedIn</a>
+        <a href="{{ site.baseurl }}/feed.xml">RSS</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="about-block" aria-labelledby="t-projects">
+    <h2 class="caps-xl" id="t-projects">Projects</h2>
+    {% include projects.html %}
+  </section>
+
+  <section class="about-block" aria-labelledby="t-themes">
+    <h2 class="caps-xl" id="t-themes">Themes</h2>
+    <nav class="issue-wall" aria-label="Themes">
+      {%- for t in site.data.themes -%}{%- assign no = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- assign n = site.posts | where: "theme", t.key -%}{%- if n.size > 0 -%}{%- assign y0 = n.last.date | date: "%Y" -%}{%- assign y1 = n.first.date | date: "%Y" %}
+      <a class="badge" href="{{ site.baseurl }}/themes/{{ t.key }}/" style="--tint:{{ t.tint }};--c:{{ t.color }};--ct:{{ t.text }}"><span><i>Theme {{ no }}</i><i>{% if y0 == y1 %}{{ y0 }}{% else %}{{ y0 }}–{{ y1 }}{% endif %}</i></span><b>{{ t.name }}</b></a>
+      {%- endif -%}{%- endfor %}
+    </nav>
+  </section>
+</div>
+{%- else -%}
 <div class="col">
   <article class="page">
-    {% if page.portrait %}<figure class="about-me"><img src="{{ site.baseurl }}/images/about-portrait.webp" width="640" height="640" alt="Mark Galea"></figure>{% endif %}
+    {% if page.portrait %}<figure class="about-me"><img src="{{ site.baseurl }}/images/about-portrait.webp" width="640" height="640" alt="{{ site.name }}"></figure>{% endif %}
     <h1 class="display">{{ page.title }}</h1>
     <div class="prose">
       {{ content }}
     </div>
   </article>
 </div>
+{%- endif -%}

@@ -1,0 +1,14 @@
+{%- comment -%}
+  A story card, in one of Increment's three sizes. Pass `k` (the post's place in the repeating six: 0 a feature,
+  1-2 two halves, 3-5 three text-only thirds) and `flip` (the feature's image on the right).
+{%- endcomment -%}
+{%- assign c = include.post -%}{%- assign k = include.k | default: 3 -%}{% include series-part.html post=c %}
+{%- if k == 0 -%}{%- assign size = "feature" -%}{%- elsif k < 3 -%}{%- assign size = "half" -%}{%- else -%}{%- assign size = "third" -%}{%- endif %}
+<article class="card {{ size }} k{{ k }}{% if include.flip %} flip{% endif %}">
+  {% if size != "third" %}<a class="art" href="{{ site.baseurl }}{{ c.url }}" tabindex="-1" aria-hidden="true">{% if c.cover %}<img src="{{ site.baseurl }}{{ c.cover }}" alt="" loading="lazy">{% endif %}</a>{% else %}<span class="bar"></span>{% endif %}
+  <div class="txt">
+    <time class="by" datetime="{{ c.date | date_to_xmlschema }}">{{ c.date | date: "%-d %B %Y" }}</time>{% if c.published == false %} <span class="draft">Draft</span>{% endif %}
+    <h3><a href="{{ site.baseurl }}{{ c.url }}">{{ c.title }}</a></h3>
+    <p>{% if part %}<span class="part">Part {{ part }} of {{ part_of }}</span> {% endif %}{% if c.summary %}{{ c.summary }}{% else %}{{ c.excerpt | strip_html | truncatewords: 24 }}{% endif %}</p>
+  </div>
+</article>

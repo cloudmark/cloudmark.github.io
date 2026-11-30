@@ -3,12 +3,14 @@ layout: post
 title: TypeScript Json Mapper
 image: /images/types/typescript.jpg
 theme: web
-summary: "Mapping JSON onto typed TypeScript classes."
+summary: "JSON rarely arrives in camelCase, so it cannot simply be cast onto a TypeScript class. A generic mapper driven by decorators does the conversion, handles arrays, and plugs into the AngularJS http service."
+cover: /images/covers/2016-6-5-json-mapping.jpg
+cover_alt: "Illustration: Loose floating curly-brace shaped clouds of data being poured by giant hands into neat moulds, which turn out tidy little statues of different shapes."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/types/typescript.jpg"/> One of the advantages of using TypeScript is that it augments ES6 with type information and annotations.  When using JSON, data might not be represented using _camelCase_ notation and hence one cannot simply typecast a JSON object directly onto a TypeScript "typed" object.  Traditionally one would solve this problem by creating custom mappers for all the data objects. In this post we will create a generic custom mapper which automates this process by using declarative annotations on Typescript objects.  Finally we will package this custom mapper in a class which can be used directly from Angular to handle conversion of JSON objects to "typed" objects.  
 
-#  Ceci n’est pas une pipe
+##  Ceci n’est pas une pipe
 
 Let's start off by creating a `Person` class - _every good programming story starts off in this manner_. 
 
@@ -129,7 +131,7 @@ return deferred.promise;
 
 This solution is not scalable and will make refactoring quite hard in the future.  Wouldn't it be great if we could declaratively describe the mapping and have a mapper take care of the required mapping?  Yes - I thought so too :smiley:
 
-# Mapping JSON using Decorators
+## Mapping JSON using Decorators
 Decorators is a feature in Typescript which allows us to attach special kind of declarations to _class declarations_, _method_, _accessor_, _property_ or _parameter_.  Decorators use the form `@expression` where expression must evaluate to a function that will be called at runtime with information about the decorated declaration. The decorator responsible for attaching the mapping metadata is the `@JsonProperty`. Let's modify the `Address` class to illustrate how we can make use of this decorator.  
 
 ```javascript
@@ -282,7 +284,7 @@ This will result in the following object:
                  
                                                                                         
                                                                                             
-# Mapping Arrays                                                                                            
+## Mapping Arrays                                                                                            
 Now that we have an implementation for a basic object let's augment our implementation so that we are able to handle Arrays. Let's convert our `Person` class to include an array of addresses: 
 
 ```javascript
@@ -451,7 +453,7 @@ MapUtils.deserialize(Person, {
 }
 ```
 
-# Interoperability with AngularJs
+## Interoperability with AngularJs
 Now that we have created our `MapUtil` utility, let's create a generic class `HttpService` and integrate this with the `$http` service in AngularJs.  This service will wrap the AngularJS `$http` service so as to automatically handle deserialization of objects to the downstream components.
 
 ```javascript
@@ -511,5 +513,5 @@ this.httpService.getAll(Person, PERSON_URL).then(persons => {
   
   
 
-# Conclusion
+## Conclusion
 In this post we have created a custom deserializer which can convert JSON objects (which do not follow the camelCase convention) into TypeScript objects.  This deserializer allows us to write code which uses the dot notation rather than the bracket notation and hence keeps all types in check. If you are interested further in this artifact, I'd suggest you give this [article](http://www.mzan.com/article/34727936-typescript-bracket-notation-property-access.shtml) a read.  Stay safe and keep hacking!

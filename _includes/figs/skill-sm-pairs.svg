@@ -1,0 +1,74 @@
+<svg class="fig-svg" viewBox="0 0 700 514" role="img" aria-label="Paired comparison: state machine minus skill for each of the 18 model and reasoning pairs." xmlns="http://www.w3.org/2000/svg">
+<text class="t-skill" x="414.9" y="22.0" text-anchor="end" font-size="12" font-weight="600">← skill clearly better</text>
+<text class="t-sm" x="430.9" y="22.0" text-anchor="start" font-size="12" font-weight="600">state machine clearly better →</text>
+<text class="t-dim" x="414.9" y="40.0" text-anchor="end" font-size="11">2 pairs</text>
+<text class="t-dim" x="430.9" y="40.0" text-anchor="start" font-size="11">7 pairs</text>
+<line class="g" x1="294.3" y1="52" x2="294.3" y2="454"/>
+<text class="t-dim" x="294.3" y="470.0" text-anchor="middle" font-size="11">-0.10</text>
+<line class="g" x1="358.6" y1="52" x2="358.6" y2="454"/>
+<text class="t-dim" x="358.6" y="470.0" text-anchor="middle" font-size="11">-0.05</text>
+<line class="zero" x1="422.9" y1="52" x2="422.9" y2="454"/>
+<text class="t-dim" x="422.9" y="470.0" text-anchor="middle" font-size="11">0</text>
+<line class="g" x1="487.2" y1="52" x2="487.2" y2="454"/>
+<text class="t-dim" x="487.2" y="470.0" text-anchor="middle" font-size="11">+0.05</text>
+<line class="g" x1="551.4" y1="52" x2="551.4" y2="454"/>
+<text class="t-dim" x="551.4" y="470.0" text-anchor="middle" font-size="11">+0.10</text>
+<line class="g" x1="615.7" y1="52" x2="615.7" y2="454"/>
+<text class="t-dim" x="615.7" y="470.0" text-anchor="middle" font-size="11">+0.15</text>
+<text class="t-dim" x="445.0" y="490.0" text-anchor="middle" font-size="11.5">state machine minus skill, test AU-PRC, with 95% bootstrap interval</text>
+<text class="t" x="10.0" y="73.0" text-anchor="start" font-size="12">Fable 5.2 · none</text>
+<line class="ci-w s-sm" x1="433.7" y1="69.0" x2="458.2" y2="69.0"/>
+<circle class="f-sm hit" cx="445.5" cy="69.0" r="5" tabindex="0" role="img" aria-label="Fable 5.2 · reasoning none · skill 0.894, state machine 0.912 · difference +0.018 (95% CI +0.008 to +0.027): state machine clearly ahead" data-tip="Fable 5.2 · reasoning none · skill 0.894, state machine 0.912 · difference +0.018 (95% CI +0.008 to +0.027): state machine clearly ahead"/>
+<text class="t" x="10.0" y="95.0" text-anchor="start" font-size="12">Fable 5.2 · high</text>
+<line class="ci-w s-tie" x1="410.8" y1="91.0" x2="424.4" y2="91.0"/>
+<circle class="f-tie hit" cx="417.6" cy="91.0" r="5" tabindex="0" role="img" aria-label="Fable 5.2 · reasoning high · skill 0.906, state machine 0.902 · difference -0.004 (95% CI -0.009 to +0.001): too close to call" data-tip="Fable 5.2 · reasoning high · skill 0.906, state machine 0.902 · difference -0.004 (95% CI -0.009 to +0.001): too close to call"/>
+<text class="t" x="10.0" y="117.0" text-anchor="start" font-size="12">Opus 5.5 · none</text>
+<line class="ci-w s-tie" x1="403.4" y1="113.0" x2="430.4" y2="113.0"/>
+<circle class="f-tie hit" cx="417.3" cy="113.0" r="5" tabindex="0" role="img" aria-label="Opus 5.5 · reasoning none · skill 0.903, state machine 0.899 · difference -0.004 (95% CI -0.015 to +0.006): too close to call" data-tip="Opus 5.5 · reasoning none · skill 0.903, state machine 0.899 · difference -0.004 (95% CI -0.015 to +0.006): too close to call"/>
+<text class="t" x="10.0" y="139.0" text-anchor="start" font-size="12">Opus 5.5 · high</text>
+<line class="ci-w s-tie" x1="404.8" y1="135.0" x2="432.5" y2="135.0"/>
+<circle class="f-tie hit" cx="418.7" cy="135.0" r="5" tabindex="0" role="img" aria-label="Opus 5.5 · reasoning high · skill 0.910, state machine 0.907 · difference -0.003 (95% CI -0.014 to +0.007): too close to call" data-tip="Opus 5.5 · reasoning high · skill 0.910, state machine 0.907 · difference -0.003 (95% CI -0.014 to +0.007): too close to call"/>
+<text class="t" x="10.0" y="161.0" text-anchor="start" font-size="12">GPT-6.2 Astra · none</text>
+<line class="ci-w s-sm" x1="457.3" y1="157.0" x2="505.8" y2="157.0"/>
+<circle class="f-sm hit" cx="482.2" cy="157.0" r="5" tabindex="0" role="img" aria-label="GPT-6.2 Astra · reasoning none · skill 0.844, state machine 0.890 · difference +0.046 (95% CI +0.027 to +0.065): state machine clearly ahead" data-tip="GPT-6.2 Astra · reasoning none · skill 0.844, state machine 0.890 · difference +0.046 (95% CI +0.027 to +0.065): state machine clearly ahead"/>
+<text class="t" x="10.0" y="183.0" text-anchor="start" font-size="12">GPT-6.2 Astra · high</text>
+<line class="ci-w s-tie" x1="418.0" y1="179.0" x2="441.7" y2="179.0"/>
+<circle class="f-tie hit" cx="430.3" cy="179.0" r="5" tabindex="0" role="img" aria-label="GPT-6.2 Astra · reasoning high · skill 0.903, state machine 0.909 · difference +0.006 (95% CI -0.004 to +0.015): too close to call" data-tip="GPT-6.2 Astra · reasoning high · skill 0.903, state machine 0.909 · difference +0.006 (95% CI -0.004 to +0.015): too close to call"/>
+<text class="t" x="10.0" y="205.0" text-anchor="start" font-size="12">Gemini 4 Hydrogen · none</text>
+<line class="ci-w s-tie" x1="395.6" y1="201.0" x2="435.7" y2="201.0"/>
+<circle class="f-tie hit" cx="415.1" cy="201.0" r="5" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · reasoning none · skill 0.886, state machine 0.880 · difference -0.006 (95% CI -0.021 to +0.010): too close to call" data-tip="Gemini 4 Hydrogen · reasoning none · skill 0.886, state machine 0.880 · difference -0.006 (95% CI -0.021 to +0.010): too close to call"/>
+<text class="t" x="10.0" y="227.0" text-anchor="start" font-size="12">Gemini 4 Hydrogen · high</text>
+<line class="ci-w s-tie" x1="413.4" y1="223.0" x2="431.9" y2="223.0"/>
+<circle class="f-tie hit" cx="422.6" cy="223.0" r="5" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · reasoning high · skill 0.906, state machine 0.906 · difference -0.000 (95% CI -0.007 to +0.007): too close to call" data-tip="Gemini 4 Hydrogen · reasoning high · skill 0.906, state machine 0.906 · difference -0.000 (95% CI -0.007 to +0.007): too close to call"/>
+<line class="sep" x1="10" y1="234.0" x2="680" y2="234.0"/>
+<text class="t" x="10.0" y="249.0" text-anchor="start" font-size="12">Sonnet 5.5 · none</text>
+<line class="ci-w s-tie" x1="395.5" y1="245.0" x2="452.2" y2="245.0"/>
+<circle class="f-tie hit" cx="425.2" cy="245.0" r="5" tabindex="0" role="img" aria-label="Sonnet 5.5 · reasoning none · skill 0.869, state machine 0.871 · difference +0.002 (95% CI -0.021 to +0.023): too close to call" data-tip="Sonnet 5.5 · reasoning none · skill 0.869, state machine 0.871 · difference +0.002 (95% CI -0.021 to +0.023): too close to call"/>
+<text class="t" x="10.0" y="271.0" text-anchor="start" font-size="12">Sonnet 5.5 · high</text>
+<line class="ci-w s-sm" x1="448.1" y1="267.0" x2="487.1" y2="267.0"/>
+<circle class="f-sm hit" cx="467.9" cy="267.0" r="5" tabindex="0" role="img" aria-label="Sonnet 5.5 · reasoning high · skill 0.868, state machine 0.903 · difference +0.035 (95% CI +0.020 to +0.050): state machine clearly ahead" data-tip="Sonnet 5.5 · reasoning high · skill 0.868, state machine 0.903 · difference +0.035 (95% CI +0.020 to +0.050): state machine clearly ahead"/>
+<text class="t" x="10.0" y="293.0" text-anchor="start" font-size="12">Qwen 3.5 · none</text>
+<line class="ci-w s-skill" x1="276.3" y1="289.0" x2="381.4" y2="289.0"/>
+<circle class="f-skill hit" cx="329.6" cy="289.0" r="5" tabindex="0" role="img" aria-label="Qwen 3.5 · reasoning none · skill 0.780, state machine 0.708 · difference -0.073 (95% CI -0.114 to -0.032): skill clearly ahead" data-tip="Qwen 3.5 · reasoning none · skill 0.780, state machine 0.708 · difference -0.073 (95% CI -0.114 to -0.032): skill clearly ahead"/>
+<text class="t" x="10.0" y="315.0" text-anchor="start" font-size="12">Qwen 3.5 · high</text>
+<line class="ci-w s-tie" x1="399.7" y1="311.0" x2="483.7" y2="311.0"/>
+<circle class="f-tie hit" cx="440.4" cy="311.0" r="5" tabindex="0" role="img" aria-label="Qwen 3.5 · reasoning high · skill 0.813, state machine 0.827 · difference +0.014 (95% CI -0.018 to +0.047): too close to call" data-tip="Qwen 3.5 · reasoning high · skill 0.813, state machine 0.827 · difference +0.014 (95% CI -0.018 to +0.047): too close to call"/>
+<text class="t" x="10.0" y="337.0" text-anchor="start" font-size="12">Haiku 4.5 · none</text>
+<line class="ci-w s-sm" x1="494.5" y1="333.0" x2="597.3" y2="333.0"/>
+<circle class="f-sm hit" cx="545.2" cy="333.0" r="5" tabindex="0" role="img" aria-label="Haiku 4.5 · reasoning none · skill 0.680, state machine 0.775 · difference +0.095 (95% CI +0.056 to +0.136): state machine clearly ahead" data-tip="Haiku 4.5 · reasoning none · skill 0.680, state machine 0.775 · difference +0.095 (95% CI +0.056 to +0.136): state machine clearly ahead"/>
+<text class="t" x="10.0" y="359.0" text-anchor="start" font-size="12">Haiku 4.5 · high</text>
+<line class="ci-w s-sm" x1="462.5" y1="355.0" x2="548.8" y2="355.0"/>
+<circle class="f-sm hit" cx="507.0" cy="355.0" r="5" tabindex="0" role="img" aria-label="Haiku 4.5 · reasoning high · skill 0.674, state machine 0.739 · difference +0.065 (95% CI +0.031 to +0.098): state machine clearly ahead" data-tip="Haiku 4.5 · reasoning high · skill 0.674, state machine 0.739 · difference +0.065 (95% CI +0.031 to +0.098): state machine clearly ahead"/>
+<text class="t" x="10.0" y="381.0" text-anchor="start" font-size="12">DeepSeek V4.1 Flash · none</text>
+<line class="ci-w s-sm" x1="574.0" y1="377.0" x2="655.4" y2="377.0"/>
+<circle class="f-sm hit" cx="613.9" cy="377.0" r="5" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · reasoning none · skill 0.732, state machine 0.880 · difference +0.149 (95% CI +0.118 to +0.181): state machine clearly ahead" data-tip="DeepSeek V4.1 Flash · reasoning none · skill 0.732, state machine 0.880 · difference +0.149 (95% CI +0.118 to +0.181): state machine clearly ahead"/>
+<text class="t" x="10.0" y="403.0" text-anchor="start" font-size="12">DeepSeek V4.1 Flash · high</text>
+<line class="ci-w s-sm" x1="457.9" y1="399.0" x2="516.8" y2="399.0"/>
+<circle class="f-sm hit" cx="487.3" cy="399.0" r="5" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · reasoning high · skill 0.857, state machine 0.907 · difference +0.050 (95% CI +0.027 to +0.073): state machine clearly ahead" data-tip="DeepSeek V4.1 Flash · reasoning high · skill 0.857, state machine 0.907 · difference +0.050 (95% CI +0.027 to +0.073): state machine clearly ahead"/>
+<text class="t" x="10.0" y="425.0" text-anchor="start" font-size="12">GPT-4.1 · none</text>
+<line class="ci-w s-skill" x1="222.9" y1="421.0" x2="333.6" y2="421.0"/>
+<circle class="f-skill hit" cx="275.3" cy="421.0" r="5" tabindex="0" role="img" aria-label="GPT-4.1 · reasoning none · skill 0.781, state machine 0.666 · difference -0.115 (95% CI -0.156 to -0.069): skill clearly ahead" data-tip="GPT-4.1 · reasoning none · skill 0.781, state machine 0.666 · difference -0.115 (95% CI -0.156 to -0.069): skill clearly ahead"/>
+<text class="t" x="10.0" y="447.0" text-anchor="start" font-size="12">GPT-4.1 · high</text>
+<line class="ci-w s-tie" x1="342.5" y1="443.0" x2="432.0" y2="443.0"/>
+<circle class="f-tie hit" cx="387.6" cy="443.0" r="5" tabindex="0" role="img" aria-label="GPT-4.1 · reasoning high · skill 0.754, state machine 0.726 · difference -0.027 (95% CI -0.063 to +0.007): too close to call" data-tip="GPT-4.1 · reasoning high · skill 0.754, state machine 0.726 · difference -0.027 (95% CI -0.063 to +0.007): too close to call"/>
+</svg>

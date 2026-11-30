@@ -3,12 +3,14 @@ layout: post
 title: Functional Programming to the max
 image: /images/lambda.jpg
 theme: fp
-summary: "A small procedural program, made functional one step at a time."
+summary: "A small number guessing game, rewritten step by step from procedural code into a functional program with its own IO type. The aim is not purity for its own sake, but more principled code."
+cover: /images/covers/2021-9-6-functional-programming-to-the-max.jpg
+cover_alt: "Illustration: A tangled messy workshop on the left gradually turning into a tidy modular workshop on the right, as small figures carry pieces across one step at a time."
 ---
 <img class="title" src="{{ site.baseurl }}/images/lambda.jpg"/>
 This post is an adaptation of the talk [FP to the max](https://www.youtube.com/watch?v=sxudIMiOo68), credit goes to [John A De Goes](https://twitter.com/jdegoes).  We will take a minimal example written in a procedural style and introduce functional programming techniques and principles to create a more principled application.  It is important to preface this post with a disclaimer which is _:warning:Do not try this on your codebase!!:warning:_ - this example is an overkill and is only intended to help developers see how functional concepts can be applied on a small scale so that they can extrapolate these techniques on larger projects.   
 
-# Number Guessing Game
+## Number Guessing Game
 The example we will use throughout this post is a number guessing game.  When the program starts it will ask the user for his/her name and on input the program will generate a random number between 1 and 5 and ask the user to guess the number.  If the user guesses the number correctly, the program will inform the user of his/her unique mind-reading abilities (incidentally, the user's superpowers will work 20% of the time!), otherwise, the program will notify the telekinetic failure. Finally, once the game round is complete, the program will ask the user the choose between having another go or exiting. The complete source code is listed below:
 
 ```scala
@@ -34,7 +36,7 @@ def main(args: Array[String]): Unit = {
 
 So what's "wrong" with such a program? To understand what we can improve, let us first detour and explain the three functional programming principles.
 
-# Functional Programming Properties
+## Functional Programming Properties
 Functional programs have three main properties:
 
 1. __Total__ - Functions always return an output for every input.
@@ -78,7 +80,7 @@ Let's have a look at some examples to see how these principles apply.
 
 Having understood the properties of functional programs, we will now iterate over the source problem and convert it into an equivalent program that is more principled (i.e. follows more functional programming properties).
 
-# Number Guessing Game - First Iteration
+## Number Guessing Game - First Iteration
 In the first iteration of the program, we will directly address two partial functions.  The first partial function that we are going to address is
 
 ```scala
@@ -148,10 +150,10 @@ def main(args: Array[String]): Unit = {
 ```
 
 
-# Number Guessing Game - Second Iteration
+## Number Guessing Game - Second Iteration
 The initial iteration of the program is already more principled than our original problem, and, in most cases, we would stop here.  For the sake of this exercise, however, we will address three more procedures: `println`, `readLine` and `Random.nextInt`.  How to convert such functions into pure functions has perplex the FP community for years. Fortunately, the solution was simple and elegant; let's welcome the IO monad.  Let's start this section by creating the IO monad from scratch.
 
-## The IO Monad
+### The IO Monad
 <div class="example">
 <b>Disclaimer to the future FP reader</b> In this post, I will be taking a very informal approach to describing the IO Monad. If you feel that there is a better way to explain this section, please comment below.  It would be great if we as a community come together and help newcomers in the field! 
 </div>
@@ -195,7 +197,7 @@ object IOSample {
 At this point the program transitions from pure to impure (as in not following the FP properties) and "Hello World" is printed to the console.  
 
 
-## Transforming IO; `map` and `flatMap`
+### Transforming IO; `map` and `flatMap`
 To compose `IO`, we will need two main methods: `map` and `flatMap` defined as follows:
 
 ```scala
@@ -239,7 +241,7 @@ three.map(v => v + 1)
 three.flatMap(v => if (v % 2 == 0) IO.point(true) else IO.point(false))
 ```
 
-## For comprehension
+### For comprehension
 Before we transform the original program, let's do one final example of adding two `IO[Int]` together.  Given the following program
 
 ```scala
@@ -280,7 +282,7 @@ for {
 Moving forward, we will prefer this style rather than explicitly writing `flatMap` and `map` but remember that both are equivalent and it is just syntactic sugar :cake:.  
 
 
-# Final Conversion
+## Final Conversion
 Armed with the IO Monad, let's crank up the function knob and finalise the conversion.  We will start by wrapping up the `println`, `readLine` and `Random.nextInt` within `IO` as follows:
 
 ```scala
@@ -359,7 +361,7 @@ def main(args: Array[String]): Unit = {
 
 Note that loops in functional programs are transformed into tail-recursive functions.  Note also that even though our functions are tail-recursive, our `IO` implementation is not, and this program will lead to stack overflow issues.  Multiple libraries implement a stack safe `IO`; we opted for simplicity to showcase how functional concepts relate. If you are going to use `IO` in production, I strongly recommend using [Cats Effect](https://typelevel.org/cats-effect/)  or [ZIO](https://zio.dev/).
 
-# Conclusion
+## Conclusion
 This post transformed a procedural program into a functional program abiding to the three functional principles.  The final transformation is still not the end of the road to functional-town; we could expand this example further to categorise different types of `IO` (tag-less final), but we will leave that for another post.  For now, the take-home message is this:  
 
 _Think of functional programming as a tool in your toolbox. You can always adjust the level of purity in your codebase to fit your comfort level.  What's important is that whatever you do, try to be more principled._

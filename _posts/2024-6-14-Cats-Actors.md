@@ -4,7 +4,9 @@ title: A Logic Circuit Simulator with Cats-Actors
 tags: [cats-actors]
 image: /images/cats-actors/logo-small.png
 theme: actors
-summary: "A logic circuit simulator where every gate is an actor."
+summary: "A logic circuit simulator for ACME's space-cat motherboards, where every wire and gate is an actor. Building up from AND gates to adders and demultiplexers shows functional programming and actors working together."
+cover: /images/covers/2024-6-14-cats-actors.jpg
+cover_alt: "Illustration: A giant circuit board landscape where every logic gate is a little house with a figure inside, passing glowing signals out of the windows along the copper roads."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
@@ -12,7 +14,7 @@ Functional programming and the actor model are two powerful paradigms in modern 
 
 Imagine you're working at ACME Inc., where your task is to create a logic circuit verifier to ensure the reliability of their motherboards. These motherboards will be used in a mission to launch cats into space, and no one wants these feline astronauts to be at risk. You've been tasked with developing a logic circuit simulator that accounts for the internal delays of digital circuits, ensuring that all signals stabilize on each clock tick. We certainly don’t want a motherboard with AND gates still transitioning when it’s time to read the values. So, gear up, and let's embark on this Cats-Actors adventure to build a robust logic circuit simulator and ensure those kittens have a safe sendoff!
 
-## Setting Up Your Project
+### Setting Up Your Project
 
 To get started with Cats-Actors, you need to set up your Scala project with the necessary dependencies. Add the
 following to your `build.sbt` file:
@@ -25,7 +27,7 @@ libraryDependencies += "com.github.suprnation" % "cats-actors_2.13" % "1.0.1"
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/cloudmark/cats-actor-sample).
 
-# Understanding the Actor Model
+## Understanding the Actor Model
 Before we dive into building our logic circuit simulator, let’s take a moment to understand the actor model. Imagine
 actors as independent workers in a factory. Each worker has their own tasks and responsibilities, and they communicate
 with each other by passing messages. This setup ensures that no one is stepping on anyone else's toes, making it easier
@@ -45,14 +47,14 @@ So, what can actors do in this model?
 By combining the actor model with functional programming, we get the best of both worlds. This synergy helps us build
 systems that are robust, scalable, and easy to maintain.
 
-# Building Our Logic Circuit Simulator
+## Building Our Logic Circuit Simulator
 In this section, we'll start building the core components of our logic circuit simulator using Cats-Actors. Our goal is to construct various logic gates and combine them to simulate complex circuits. Let's break down the components and build them step by step.
 
 First, we'll start by creating the Wire actor, which will transport signals. After that, we'll create basic logic gates like AND, OR, and an alternative OR gate using De Morgan's laws. We'll then combine these gates into more complex components such as Half Adders and Full Adders, and finally, we'll build Demultiplexers.
 
 Ready? Let's dive in.
 
-## 1. Creating the Wire Actor
+### 1. Creating the Wire Actor
 The Wire actor is responsible for transporting signals, which can be either true (high voltage) or false (low voltage). It allows component actors to subscribe to state changes and notifies them whenever its state changes.
 
 Here's the code for the Wire actor:
@@ -90,7 +92,7 @@ def wire(_currentState: Boolean): IO[Actor[IO]] = {
 ```
 In this code, the Wire actor maintains its current state (`currentState`) and a map of associations where each entry maps a subscribing actor to a wire name. When it receives an `AddComponent` message, it adds the subscribing actor to its associations and sends the current state to the subscriber. When it receives a boolean value, it updates its state and notifies all subscribed components if the state has changed. Broadcasting state changes to all associations is done in parallel using `parTraverse_`.
 
-# 2. Creating the Basic Logic Gates
+## 2. Creating the Basic Logic Gates
 Now, let's move on to creating the logic gates. We'll start with the NOT gate (Inverter). The Inverter actor will take an input and output the inverted result after a delay.
 
 Here’s the code for the Inverter actor:
@@ -248,7 +250,7 @@ In the OrAlt actor, we first invert both inputs, then AND these inverted inputs,
 By using De Morgan's transformation, we can optimize the OR gate, which typically has a delay of 10ms. In this alternative implementation, we use a NOT gate on each input, an AND gate to combine these negated inputs, and another NOT gate on top of everything. Given that all these components run in parallel, we would have a total delay of only 3ms from the input perturbations, significantly improving efficiency.
 
 
-# 3. Creating More Complex Components
+## 3. Creating More Complex Components
 
 Now that we have created basic logic gates, let's move on to combining these gates into more complex components. We'll start with the Half Adder. A Half Adder is a digital circuit that performs addition of two binary digits. It has two inputs, `a` and `b`, and two outputs, `s` (sum) and `c` (carry). The sum output is the XOR of the inputs, and the carry output is the AND of the inputs.
 
@@ -327,7 +329,7 @@ Note how we can create a demux of any size by recursively wiring Demux2 actors. 
 > One key advantage of Cats-Actors is its ability to create dynamic stream graphs without needing to manage the intricate details of wiring these streams manually. Cats-Actors is particularly beneficial when dealing with dynamic graphs of streams that need to be constructed or modified at runtime. This approach simplifies the development of dynamic, evolving systems, making it an excellent choice for complex and adaptable applications.
 
 
-# Putting It All Together
+## Putting It All Together
 Now, let's put all our components together and create a Logic Circuit Simulator. This main application will set up a simulation board to test a demultiplexer with two control inputs and four outputs.
 
 Here's the complete code for the Logic Circuit Simulator:
@@ -383,7 +385,7 @@ We then create the demultiplexer, which routes the input signal based on the con
 By printing the truth table, the program shows the state of all wires at each step, demonstrating the robustness and efficiency of our logic circuit simulator built with Cats-Actors. This powerful approach allows us to dynamically create and modify our circuit, demonstrating the harmony between functional programming and the actor model in Cats-Actors.
 
 
-# Conclusion
+## Conclusion
 In this tutorial, we've explored the synergy between the actor model and functional programming by building a robust logic circuit simulator using Cats-Actors. We've created basic components like wires and logic gates, and combined them into more complex structures such as half adders, full adders, and demultiplexers. Through this process, we've demonstrated how Cats-Actors enables us to build dynamic, reliable systems with ease.
 
 The power of Cats-Actors lies in its ability to manage concurrency and state in a highly predictable and maintainable manner. By leveraging functional programming principles, we've shown how to create a system that is both scalable and fault-tolerant. This approach simplifies the development of complex, evolving systems, making it an excellent choice for various applications.

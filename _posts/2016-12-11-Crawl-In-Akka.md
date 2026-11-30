@@ -3,12 +3,14 @@ layout: post
 title: Crawling the Web using Actors
 image: /images/akka/akka.png
 theme: actors
-summary: "A web crawler built from Akka actors, one task at a time."
+summary: "A web crawler built from Akka actors: getters fetch pages, a link checker keeps track and a crawl server hands out work. Supervision and timeouts show how actors tame concurrency, one message at a time."
+cover: /images/covers/2016-12-11-crawl-in-akka.jpg
+cover_alt: "Illustration: A swarm of small identical workers each carrying a single envelope, climbing across a giant spider web of strings that links many little floating pages, delivering them to a central desk."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/akka/akka.png"/> Here is a simple fact: [the free lunch is over](http://www.gotw.ca/publications/concurrency-ddj.htm).  CPUs aren't getting any faster but rather they are getting wider. Nowadays we can find multiple execution cores within one chip with shared memory or virtual cores sharing a single physical execution core however CPU's aren't doubling in speed.  What this means is that concurrency is inevitable and we have to adapt to this new programming landscape in order to create event-driven, scalable, resilient and (hence) responsive programs. In this blog we are going to introduce the Actor Model and create a Crawl Server using Akka and Scala to piece everything together.  
 
-# Actor Model
+## Actor Model
 We humans are constantly bombarded with stuff we need to get done; you need to take your car in for service and you just realised that you forgot to buy your wife's anniversary gift! Ouch!  How can we deal with all this concurrency? The answer is simple - we take one task at a time, do it well and move on to the next task.  If the task at hand takes a very long time then we will be stuck doing that task for a very long time before we can pick something else.  If we want more stuff to happen at once we will need to delegate; I can buy that gift for you if you want!
 
 An actor in an Actor Model follows exactly the same strategy.  We can submit tasks to an actor by sending messages to its private mailbox.  Each actor will pick messages in order, execute the first one and move on.  While an actor is executing a task (message) it is in its own fortress; no other thread can execute within the same actor instance and the actor is not aware of any other messages in its mailbox.  With the guarantee that one and only one message can execute at any point in time we do not need to guard against critical sections using locks, semaphores or other low-level constructs.  Since an actor can do one task at a time how do we create programs which do a lot of things simultaneously? Similar to humans we can achieve concurrency by instantiating more than one actor.  
@@ -18,7 +20,7 @@ An actor in an Actor Model follows exactly the same strategy.  We can submit tas
 
 Now that I have your attention let us start off with a simple Hello World example.  
 
-## Hello World!
+### Hello World!
 
 Creating an actor is extremely simple.  First thing we need to do is import the `akka` library.  
 
@@ -76,14 +78,14 @@ class HelloWorld extends Actor {
 
 What is important to note is that messages make an actor system tick.  An actor which does not send any messages (stateless) is a useless actor.  Akka will try to protect us from directly trying to reference the actor's internals by giving us an `ActorRef` instead of the "real" instance.  Akka will also prevent us from instantiating actors using the `new` keyword (e.g. `new HelloWorld()`).   
 
-## Supervisor Hierarchies
+### Supervisor Hierarchies
 In the previous section we have glossed over the fact that actors are able to create other actors; we obtain access to the root actor by creating an Actor System.  Each actor has the ability to create other actors and these actors can create other actors and so on (it's turtles all the way down!).  
 
 <img class="step minimal" style="width: 50%"  src="{{ site.baseurl }}/images/akka/turtles.jpg"/>
 
 These actors form a tree hierarchy due to the fact that each actor has one and only one parent.  As their human counterparts, actors die. When an actor dies their parent gets notified and will decide on how to proceed (e.g. restart the child actor, ignore the child actor's death, escalate the death and so on).  This supervision hierarchy marks one of the corner stones for Actor Systems design; embracing failure is an essential trait to survive in this concurrent distributed jungle.  In the actor domain we refer to this as the "Let it crash" philosophy.  
                  
-# Actor System - Crawl the Web
+## Actor System - Crawl the Web
 Having covered what actors are and some of their basic capabilities, let us design a web crawler system.  My suggestion when designing actor systems is to i) treat the actors as living entities and divide the task as if you were dividing it amongst real people ii) imagine the dialogue between these people and create messages to represent such a conversation iii) summarise all actors and messages including all communication lines in a diagram.  To create a Crawl Server we will need the following actors and message flows:
 
 <img class="step minimal" style="width: 80%"  src="{{ site.baseurl }}/images/akka/actorsystem.png"/>
@@ -99,7 +101,7 @@ Having covered what actors are and some of their basic capabilities, let us desi
 
 Now that we have the blue print set up, let us implement each actor.  
 
-# Getter 
+## Getter 
 The `Getter` is the workhorse of our system it is the actor which will fetch the bits and bytes of a web page and parse the HTML page for links.  In order to facilitate retrieval and parsing of URLs we will make use of `async-http-client` and `jsoup` respectively.  To download these libraries simply update the `build.sbt` as follows:
 
 ```scala
@@ -193,7 +195,7 @@ When the actor receives the content body, all links are retrieved by calling the
  
 If the `Getter` receives a `Failure` message the `Getter` will send a `Done` message and die.  
 
-# Link Checker
+## Link Checker
 Web pages are filled with links and these links can create cycles.  In order to prevent our crawler from crawling the web ad infinitum we will track all links and make sure that they are unique.  The `LinkChecker` is implemented as follows:
 
 ```scala
@@ -224,7 +226,7 @@ When a `LinkChecker` is initialised it will send a message to itself to check th
 
 
 
-# Crawl Server 
+## Crawl Server 
 The `CrawlServer` actor is responsible for delegating requests to the `LinkChecker` actor, wait for a reply and send the reply back to the `Client`(s).  Think about this actor as the receptionist of your office building.  When a request comes through the `CrawlServer` will initiate a `LinkChecker` actor. In order to prevent `Client`'s from requesting the same URL whilst another request to the same URL is ongoing, the server will cluster incoming requests to the same URL together (ignoring depth). 
 
 ```scala
@@ -257,7 +259,7 @@ class CrawlServer extends Actor {
 
 Note that we are using mutable maps - imagine having to deal with maps concurrently using our good old locks and semaphores!!  
 
-# Dealing with Timeouts
+## Dealing with Timeouts
 When dealing with web page retrieval we need to take special care in ensuring that the remote party is still responsive.  In order to implement this requirement we will set a receive timeout on the `LinkChecker` which will trigger a `ReceiveTimeout` message after 10 seconds - `context.setReceiveTimeout(10 seconds)`.  The timer will automatically restart as soon as a new message is received; be it a new link - `CheckUrl` or a fulfilled message - `Done`.  Once the timer has triggered we are guaranteed that the actor has not received any messages within the stipulated time (10 seconds) and given our semantics we will terminate all ongoing requests by killing all `Getter` actors.    
 
 ```scala
@@ -291,7 +293,7 @@ class Getter(url: String, depth: Int) extends Actor {
 ```
 
 
-# Putting it all together
+## Putting it all together
 As an example let us create a `CrawlServer` and submit a request to crawl https://www.bbc.co.uk/ up to 2 levels of depth.  To facilitate the communication with the `CrawlServer` we will create a surrogate `Main` actor which will wait for the `CrawlServer` reply - `CrawlResponse(root, links)`.  
 
 ```scala
@@ -317,5 +319,5 @@ class Main(receptionist: ActorRef, url: String, depth: Integer) extends Actor {
 
 
 
-# Conclusion
+## Conclusion
 The Actor Model has been around for quite a while (invented by Carl Hewitt et al in 1973) but in these past few years we have seen an increasing interest in Actors within the industry ([Akka](http://akka.io/), [Orleans](https://www.microsoft.com/en-us/research/project/orleans-virtual-actors/), [Erlang](https://www.erlang.org/)) due to their inherent ability to simplify concurrent problems and their ability to take advantage of distributed resources (a later post will follow later on).  The full code listing can be found on [Github](https://github.com/cloudmark/crawler-akka) :octocat:.  Stay safe! Keep hacking! 

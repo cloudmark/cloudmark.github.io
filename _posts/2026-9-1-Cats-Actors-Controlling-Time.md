@@ -4,7 +4,9 @@ title: "Cats-Actors 2.2.0: Taking Control of Time"
 tags: [cats-actors]
 image: /images/cats-actors/logo-small.png
 theme: actors
-summary: "Testing timers and timeouts without sleeps, using a clock you control."
+summary: "Cats-Actors 2.2.0 hands your tests the clock, so scheduled work, receive timeouts and supervision windows need no sleeps. Tests that were slow, flaky or impossible now run instantly and the same way every time."
+cover: /images/covers/2026-9-1-cats-actors-controlling-time.jpg
+cover_alt: "Illustration: A figure holding the hands of a giant clock still, while sand timers and alarm clocks around them freeze in mid-air."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
@@ -168,7 +170,7 @@ libraryDependencies += "com.github.cloudmark.cats-actors" %%% "cats-actors-testk
 
 Scala 2.13 and 3, on JVM, Scala.js and Scala Native, as always. The only source-level break is `uptime`, plus `ChildRestartStats.requestRestartPermission` if you happen to call it directly from a hand-rolled `SupervisionStrategy`. The built-in strategies are unchanged.
 
-# Conclusion :tada:
+## Conclusion :tada:
 
 Deterministic tests are not a luxury feature for a concurrency library, they are the whole point. If you cannot test the timeout, the retry window, and the scheduled sweep without inserting real sleeps into your build, you end up not testing them at all, and those are precisely the paths that fail at three in the morning.
 

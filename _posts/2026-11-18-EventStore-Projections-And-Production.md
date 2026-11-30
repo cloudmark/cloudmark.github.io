@@ -5,7 +5,9 @@ image: /images/eventstore/logo-small.png
 date: 2026-11-18 00:01:00 +0100
 tags: [eventstore]
 theme: events
-summary: "Fold the log into state, then run it in production."
+summary: "Folding Wile's orders into a per-customer dashboard, with snapshots that shrug off a kill -9. Then the practical side of production: watching lag, raising alerts and archiving old messages to BigQuery."
+cover: /images/covers/2026-11-18-eventstore-projections-and-production.jpg
+cover_alt: "Illustration: Small figures folding a long ribbon of tickets into a neat little building, which then glows lit up inside a busy city at night."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
@@ -13,7 +15,7 @@ In the [first post]({{ site.baseurl }}/EventStore-Introducing/) we built a singl
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples/07-projection).
 
-# A Fold Is a Tally Sheet
+## A Fold Is a Tally Sheet
 Think of a bank statement. Nobody stores your balance as a fact of nature; the bank starts from zero, goes through every transaction in order, and keeps a running total. That is a **fold**: a starting state, plus a step that takes "the state so far and the next event" and returns "the new state". Our projection keeps one row per customer, and the step is three small rules:
 
 ```java
@@ -36,7 +38,7 @@ switch (type) {
 
 Look closely, because those rules come in two flavours. Counting orders does not care about order: three rockets are three rockets in any sequence. The cancellation rule does: it refunds a total it learned from an *earlier* `OrderPlaced`, so feed it the cancellation first and the refund is zero. Most interesting business logic looks like this, and this is where the single index from the first post pays for itself. EventStore's log has one order, the same for every reader and every replay, so an order-sensitive fold lands on the same state every single time. Over a partitioned log you would first have to agree how to interleave the partitions, forever.
 
-# Snapshots: Don't Re-Read the Whole Statement
+## Snapshots: Don't Re-Read the Whole Statement
 Folding the whole log works, but after a crash you would start again from index 1, and with a few million messages that is a long coffee break :coffee:. The fix is the one your bank uses: a monthly statement with a closing balance. A **snapshot** is the pair *(index, state)*, "this is the state after folding events 1 to index", and the important word is *pair*: index and state are saved together, atomically, or they will eventually disagree:
 
 ```java
@@ -70,7 +72,7 @@ projection: snapshot at index 29
 
 Line by line: no snapshot yet, so we start at 1; the log ends at 29, which is our "caught up" target; we snapshot after 20 events as configured; at 29 we have caught up, holding back 4 alerts (more on those in a moment), and snapshot again. A quick sanity check by hand: `customer-0` placed orders 4, 8 and 12 at 40, 80 and 120, and order 12 was cancelled, which leaves 120 spent, exactly what `GET /state` reports.
 
-## The Crash Test
+### The Crash Test
 Talk is cheap, so let's break it. I published 150 more orders and killed the projection with `kill -9` halfway through: no shutdown hooks, no last-minute snapshot. Then I started it again:
 
 <img class="center" style="width: 720px" alt="Snapshots at 29, 69 and 109; a kill -9 after 109; the restart loads 109 and folds 110 to 411" src="{{ site.baseurl }}/images/eventstore/es-snapshots.png"/>
@@ -92,7 +94,7 @@ identical customers: True
 
 Same totals, every customer identical. No double counting, nothing skipped.
 
-## Holding Your Fire, and Its Catch
+### Holding Your Fire, and Its Catch
 The projection raises an alert when a customer becomes a VIP, that is, when their spend crosses 100. During catch-up it is replaying the past, and an alert about last month is noise, so it keeps quiet until it has caught up; after that, alerts fire as they should:
 
 ```text
@@ -102,7 +104,7 @@ projection: ALERT customer-4 is now a VIP (spent 140)
 
 Now look again at the crash test: *8 alerts suppressed during catch-up*. Those were customers who crossed 100 while the projection was dead, so on restart they are "the past" and nobody is ever told. Holding your fire is the right default, but it is not free. If every crossing must produce exactly one alert, either make "alerted" part of the snapshot and send the missing ones once caught up, or give alerts their own consumer with its own bookmark (a replayable interface from the last post).
 
-## Fold Once, Serve Many
+### Fold Once, Serve Many
 Who should run this fold? There are two shapes:
 
 <img class="center" style="width: 720px" alt="Every client folding for itself versus one projection service folding once and serving views" src="{{ site.baseurl }}/images/eventstore/es-fold.png"/>
@@ -121,7 +123,7 @@ data:{"index":30,"customer":"customer-1","stats":{"placed":4,"shipped":3,"cancel
 
 There is no bookmark on this side: a dashboard that reconnects simply gets a fresh snapshot, and the `caughtUp` flag lets it say "still loading history" instead of presenting half the picture as the truth. Notice `totals`, too: it is not folded from events at all but added up from the per-customer rows, so coarser views come for free when the rule is "add things up". Start with every client folding for itself, because it is the cheapest thing that works, and move the fold into a service when a view is shared, when catching up takes long enough that people notice, or when the logic matters enough to live in exactly one place. The price is simple: you now own a service.
 
-# Into Production
+## Into Production
 Running EventStore well is mostly a matter of respecting the single writer from the first post: one instance per database and `Recreate` deployments. The rest is hygiene.
 
 **Watch the lag.** Every 30 seconds EventStore compares each acknowledged interface's bookmark with the newest index and logs an error when the gap exceeds `max(ack.lag-alert-min-messages, ceil(ack.batch × ack.lag-alert-batch-ratio))`, which is 1,500 messages with the defaults. A real one, from an interface with `batch: 5`:
@@ -149,7 +151,7 @@ Here is all of that on one card:
  - "restart EventStore" in the broker-outage runbook;
  - idempotent consumers, always: restarts re-deliver, by design.
 
-# Conclusion :tada:
+## Conclusion :tada:
 In this blog post we turned the log into state and took it to production. In summary:
 
  - **Folds**: state plus the next event gives the new state; order-sensitive folds are safe because EventStore's log has exactly one order.

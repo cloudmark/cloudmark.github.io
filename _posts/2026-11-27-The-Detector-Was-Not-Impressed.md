@@ -4,7 +4,9 @@ title: "The Detector Was Not Impressed"
 date: 2026-11-27 08:30:00 +0100
 tags: [fine-tuning]
 theme: ml
-summary: "What an AI detector makes of a model that writes in my voice, and the pipeline that keeps its facts straight."
+summary: "One rewrite by the voice model still scores as fully AI, and ten rounds start bending the facts. Guards, a judge and rollbacks got the same text rated human in five runs out of five."
+cover: /images/covers/2026-11-27-the-detector-was-not-impressed.jpg
+cover_alt: "Illustration: A stern oversized inspector with a giant magnifying glass examining a page held up by a nervous small figure, a rubber stamp in the inspector's other hand."
 ---
 
 <style>

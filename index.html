@@ -5,118 +5,89 @@ layout: default
 {% assign latest_theme = site.data.themes | where: "key", latest.theme | first %}
 {% assign now_s = site.time | date: "%s" | plus: 0 %}
 {% assign new_window = 2592000 %}{% comment %}30 days: the latest post gets a "new" mark while younger than this.{% endcomment %}
-<div class="col home">
-  <section class="intro">
-    <h1 class="display">Notes from building things.</h1>
-    <p class="lede">I'm Mark. I write <mark>long, hands-on tutorials</mark> and build the tools I write about.</p>
-  </section>
+{%- comment -%}
+  The front, after Increment: the latest post's theme is the current "issue". Its badge and blurb head the page,
+  the latest post leads with its cover (or the theme doodle), the next posts in that theme follow, then the newest
+  post from three other themes. The full archive (newest first, or by theme) stays underneath.
+{%- endcomment -%}
+{%- assign issue_posts = site.posts | where: "theme", latest.theme -%}
+{%- for t in site.data.themes -%}{%- if t.key == latest_theme.key -%}{%- assign cur_no = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- endif -%}{%- endfor -%}
+{%- assign latest_s = latest.date | date: "%s" | plus: 0 -%}{%- assign latest_age = now_s | minus: latest_s %}
+<div class="wide front"{% if latest_theme %} style="--tint:{{ latest_theme.tint }};--c:{{ latest_theme.color }};--ct:{{ latest_theme.text }}"{% endif %}>
+  <nav class="ribbon" aria-label="Themes">
+    {%- for t in site.data.themes -%}{%- assign no = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- assign n = site.posts | where: "theme", t.key -%}{%- if n.size > 0 %}
+    <a class="tag{% if t.key == latest_theme.key %} current{% endif %}" href="{{ site.baseurl }}/themes/{{ t.key }}/"{% if t.key == latest_theme.key %} aria-current="true"{% endif %}><span>{{ no }}</span><span>{{ t.name }}</span></a>
+    {%- endif -%}{%- endfor %}
+  </nav>
+
+  {% if latest_theme %}
+  <header class="issue-cover">
+    <span class="badge"><span><i>Theme {{ cur_no }}</i><i>{{ latest.date | date: "%B %Y" }}</i></span><b>{{ latest_theme.name }}</b></span>
+    <p>{{ latest_theme.blurb }} {{ issue_posts.size }} posts so far.</p>
+    <a class="caps more" href="{{ site.baseurl }}/themes/{{ latest_theme.key }}/">All of {{ latest_theme.name | downcase }} {% include arrow.html %}</a>
+  </header>
+  {% endif %}
 
   {% include series-part.html post=latest %}
-  <article class="latest"{% if latest_theme %} style="--tint:{{ latest_theme.tint }};--c:{{ latest_theme.color }};--ct:{{ latest_theme.text }}"{% endif %} aria-labelledby="t-latest">
-    {% if latest_theme %}{% include doodle.html theme=latest_theme %}{% endif %}
-    <div>
+  <article class="lead" aria-labelledby="t-latest">
+    <a class="art" href="{{ site.baseurl }}{{ latest.url }}" tabindex="-1" aria-hidden="true">{% if latest.cover %}<img src="{{ site.baseurl }}{{ latest.cover }}" alt="">{% elsif latest_theme %}{% include doodle.html theme=latest_theme %}{% endif %}</a>
+    <div class="txt">
+      <span class="bar"></span>
+      <span><time class="by" datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: "%-d %B %Y" }}</time>{% if latest.published == false %} <span class="draft">Draft</span>{% endif %}{% if latest_age < new_window %}<span class="caps new">New</span>{% endif %}</span>
       <h2 id="t-latest"><a href="{{ site.baseurl }}{{ latest.url }}">{{ latest.title }}</a></h2>
-      <p class="meta">Latest post · <time datetime="{{ latest.date | date_to_xmlschema }}">{{ latest.date | date: "%-d %b %Y" }}</time> · {{ latest.content | number_of_words | divided_by: 220 | plus: 1 }} min read{% if latest_theme %} · {{ latest_theme.name }}{% endif %}{% if part %} · part {{ part }} of {{ part_of }}{% endif %}</p>
-      {% if latest.summary %}<p class="sum">{{ latest.summary }}</p>{% endif %}
-      <p class="acts">
-        <a class="go" href="{{ site.baseurl }}{{ latest.url }}">Read the post {% include arrow.html %}</a>
-        {% if part and part > 1 %}{% assign first = site.posts | where_exp: "p", "p.tags contains part_key" | sort: "date" | first %}<a class="alt" href="{{ site.baseurl }}{{ first.url }}">or start the series at part 1</a>{% endif %}
-      </p>
+      <p class="dek">{% if latest.summary %}{{ latest.summary }}{% endif %}{% if part %} Part {{ part }} of {{ part_of }}.{% endif %}</p>
     </div>
   </article>
 
-  <div class="view-switch" role="group" aria-label="Show posts">
-    <button type="button" data-view="all" aria-pressed="true">Newest first</button>
-    <button type="button" data-view="themes" aria-pressed="false">By theme</button>
-  </div>
-
-  <section class="view-all" aria-label="All posts, newest first">
-    {% assign by_year = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
-    {% for year in by_year %}
-    <h2 class="year">{{ year.name }}</h2>
-    <ol class="posts chrono">
-      {% for post in year.items %}
-      {% include series-part.html post=post %}
-      {% assign pt = site.data.themes | where: "key", post.theme | first %}
-      {% assign age = post.date | date: "%s" | plus: 0 %}{% assign age = now_s | minus: age %}
-      <li{% if pt %} style="--tint:{{ pt.tint }};--c:{{ pt.color }};--ct:{{ pt.text }}"{% endif %}>
-        {% if pt %}{% include doodle.html theme=pt class="tile" %}{% else %}<span class="tile"></span>{% endif %}
-        <a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>{% if post.url == latest.url and age < new_window %} <span class="new">new</span>{% endif %}
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b" }}</time>
-        <p>{% if pt %}<a class="tag" href="#{{ pt.key }}">{{ pt.name }}</a> · {% endif %}{% if part %}<span class="part">Part {{ part }} of {{ part_of }}</span> · {% endif %}{% if post.summary %}{{ post.summary }}{% else %}{{ post.excerpt | strip_html | truncatewords: 18 }}{% endif %}</p>
-      </li>
-      {% endfor %}
-    </ol>
-    {% endfor %}
+  {%- assign rest = issue_posts | where_exp: "p", "p.url != latest.url" -%}
+  {%- if rest.size > 0 %}
+  <hr class="sep">
+  <section class="cards" id="{{ latest_theme.key }}" aria-label="More in {{ latest_theme.name }}">
+    {% include story-run.html posts=rest %}
   </section>
-
-  <div class="view-themes">
-
-
-  <nav class="theme-index" aria-label="Themes">
-    {% for theme in site.data.themes %}{% assign n = site.posts | where: "theme", theme.key %}{% if n.size > 0 %}<a href="#{{ theme.key }}" style="--tint:{{ theme.tint }};--c:{{ theme.color }}">{% include doodle.html theme=theme class="mini" %}<span>{{ theme.name }}</span> <small>{{ n.size }}</small></a>{% endif %}{% endfor %}
-  </nav>
-
-  {% for theme in site.data.themes %}
-    {% assign posts = site.posts | where: "theme", theme.key | sort: "date" %}
-    {% if posts.size > 0 %}
-    {% assign y0 = posts.first.date | date: "%Y" %}{% assign y1 = posts.last.date | date: "%Y" %}
-    <section class="theme" id="{{ theme.key }}" style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}" aria-labelledby="t-{{ theme.key }}">
-      <div class="plate">
-        {% include doodle.html theme=theme %}
-        <div>
-          <h2 id="t-{{ theme.key }}">{{ theme.name }}</h2>
-          <p>{{ theme.blurb }}</p>
-          <span class="count">{{ posts.size }} post{% if posts.size > 1 %}s{% endif %} · {% if y0 == y1 %}{{ y0 }}{% else %}{{ y0 }}–{{ y1 }}{% endif %}</span>
-          {% if theme.project %}<a class="project" href="{{ theme.project_url }}">{{ theme.project }} on GitHub {% include arrow.html %}</a>{% endif %}
-        </div>
-      </div>
-      <ol class="posts">
-        {% for post in posts %}
-        {% include series-part.html post=post %}
-        {% assign age = post.date | date: "%s" | plus: 0 %}{% assign age = now_s | minus: age %}
-        <li>
-          <a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a>{% if post.url == latest.url and age < new_window %} <span class="new">new</span>{% endif %}
-          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time>
-          <p>{% if part %}<span class="part">Part {{ part }} of {{ part_of }}</span> · {% endif %}{% if post.summary %}{{ post.summary }}{% else %}{{ post.excerpt | strip_html | truncatewords: 18 }}{% endif %}</p>
-        </li>
-        {% endfor %}
-      </ol>
-    </section>
-    {% endif %}
-  {% endfor %}
-
-  {% assign loose = site.posts | where_exp: "p", "p.theme == nil" | sort: "date" %}
-  {% if loose.size > 0 %}
-  <section class="theme loose" style="--tint:#f1f2f7;--c:#7a7e99;--ct:#45496a" aria-labelledby="t-loose">
-    <div class="plate"><div><h2 id="t-loose">Odds and ends</h2><p>Posts that don't belong to a theme (yet).</p><span class="count">{{ loose.size }} post{% if loose.size > 1 %}s{% endif %}</span></div></div>
-    <ol class="posts">
-      {% for post in loose %}<li><a href="{{ site.baseurl }}{{ post.url }}">{{ post.title }}</a><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %Y" }}</time></li>{% endfor %}
-    </ol>
-  </section>
-  {% endif %}
-
-  </div>
-
-  <h2 class="say">Things I build</h2>
-  <a class="proj" href="https://github.com/suprnation/cats-actors"><img src="{{ site.baseurl }}/images/cats-actors/logo-small.png" alt=""><div><b>Cats-Actors</b><span>Typed, functional actors for Scala on the JVM, JS and Native.</span></div><span class="go">GitHub {% include arrow.html %}</span></a>
-  <a class="proj" href="https://github.com/fifteen02/eventstore"><img src="{{ site.baseurl }}/images/eventstore/logo-small.png" alt=""><div><b>EventStore</b><span>One ordered log you can pull from, push from and shard.</span></div><span class="go">GitHub {% include arrow.html %}</span></a>
-  <a class="proj" href="https://github.com/BioGeMT/Agentomics-ML"><img src="https://avatars.githubusercontent.com/u/133680743?s=104" alt=""><div><b>Agentomics-ML</b><span>Autonomous agents that develop supervised ML models, made for biomedical data. Built with the BioGeMT group.</span></div><span class="go">GitHub {% include arrow.html %}</span></a>
+  {%- endif %}
 </div>
-<script>
-  // Newest-first list or themed contents; the choice is remembered, and a theme link (#events) opens the themed view.
-  (function () {
-    var home = document.querySelector('.home'), btns = home.querySelectorAll('.view-switch button');
-    var ids = [].map.call(home.querySelectorAll('.theme[id]'), function (s) { return s.id; });
-    function show(view, save) {
-      home.classList.toggle('by-theme', view === 'themes');
-      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.view === view); });
-      if (save) try { localStorage.setItem('home-view', view); } catch (e) {}
-    }
-    var saved = null; try { saved = localStorage.getItem('home-view'); } catch (e) {}
-    function fromHash() { var id = location.hash.slice(1); if (ids.indexOf(id) > -1) { show('themes'); var el = document.getElementById(id); if (el) el.scrollIntoView(); return true; } }
-    if (!fromHash()) show(saved === 'themes' ? 'themes' : 'all');
-    window.addEventListener('hashchange', fromHash);
-    btns.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.view, true); }); });
-  })();
-</script>
+
+{%- comment -%}
+  Then every other theme as its own issue, the way Increment's front runs one issue after another: a cover, the
+  issue's name and intro, and all of its posts as cards, newest first.
+{%- endcomment -%}
+{%- for theme in site.data.themes -%}
+{%- if theme.key != latest_theme.key -%}
+{%- assign posts = site.posts | where: "theme", theme.key -%}
+{%- if posts.size > 0 -%}
+{%- assign no = forloop.index | prepend: '0' | slice: -2, 2 -%}
+{%- assign y1 = posts.first.date | date: "%Y" -%}{%- assign y0 = posts.last.date | date: "%Y" %}
+<section class="wide issue" id="{{ theme.key }}" style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}" aria-labelledby="t-{{ theme.key }}">
+  <header class="issue-head">
+    <a class="art" href="{{ site.baseurl }}/themes/{{ theme.key }}/" tabindex="-1" aria-hidden="true">{% if theme.cover %}<img src="{{ site.baseurl }}{{ theme.cover }}" alt="" loading="lazy">{% else %}{% include doodle.html theme=theme %}{% endif %}</a>
+    <div class="txt">
+      <span class="caps kicker">Theme {{ no }} · {% if y0 == y1 %}{{ y0 }}{% else %}{{ y0 }}–{{ y1 }}{% endif %}</span>
+      <h2 class="issue-title" id="t-{{ theme.key }}"><a href="{{ site.baseurl }}/themes/{{ theme.key }}/">{{ theme.name }}</a></h2>
+      <p class="intro">{{ theme.blurb }}</p>
+      <p class="caps facts">{{ posts.size }} post{% if posts.size > 1 %}s{% endif %}{% if theme.project %} · <a href="{{ theme.project_url }}">{{ theme.project }} on GitHub {% include arrow.html %}</a>{% endif %}</p>
+    </div>
+  </header>
+  <div class="cards">
+    {% include story-run.html posts=posts %}
+  </div>
+</section>
+{%- endif -%}
+{%- endif -%}
+{%- endfor %}
+
+{%- assign loose = site.posts | where_exp: "p", "p.theme == nil" -%}
+{%- if loose.size > 0 %}
+<section class="wide issue" id="odds" aria-labelledby="t-odds">
+  <header class="issue-head plain"><div class="txt"><h2 class="issue-title" id="t-odds">Odds and ends</h2><p class="intro">Posts that don't belong to a theme (yet).</p></div></header>
+  <div class="cards">{% include story-run.html posts=loose %}</div>
+</section>
+{%- endif %}
+
+{%- comment -%} The projects get a band of their own, as Increment gives its print edition. {%- endcomment %}
+<section class="build-band" id="build" aria-labelledby="t-build">
+  <div class="wide">
+    <h2 class="caps-xl" id="t-build">Things I build</h2>
+    {% include projects.html %}
+  </div>
+</section>

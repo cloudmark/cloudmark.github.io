@@ -3,12 +3,14 @@ layout: post
 title: An efficient headless CMS on top of Wordpress - a.k.a the ACF Compiler!
 image: /images/acf/acf.png
 theme: web
-summary: "Making ACF and WordPress fast enough to be a headless CMS."
+summary: "WordPress with ACF makes a free headless CMS, until the n+1 queries pile up. The ACF Compiler turns annotated classes into an efficient query plan, cutting our bootstrap times from a minute to seconds."
+cover: /images/covers/2017-12-13-acf-fields.jpg
+cover_alt: "Illustration: Small figures feeding piles of form cards into a fast pneumatic tube system that shoots neat bundles out the other side, beside an old heavy cabinet being dismantled."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/acf/acf.png"/> Headless CMSs are becoming quite popular and make up one of the important ingredients of a [JAMstack site](https://headlesscms.org/). At [SuprNation](http://www.suprnation.io/) we have been tinkering with headless CMSs for quite a while and we have succesfully implemented one using [Wordpress](https://wordpress.org/) (WP), [Advanced Custom Fields](https://www.advancedcustomfields.com/) (ACF) and [ACF-to-Rest](https://wordpress.org/plugins/acf-to-rest-api/) API in one of our experiments.  This trio can be used to implement a cheap and flexible headless CMS but as anyone who has worked with ACF knows, retrieving the underlying data can be slow if one relies on the current WP plugins. In this post I am going to describe how we have overcome this problem and introduce our [open source](https://github.com/suprnation/wordpress-acf) initiative that drastically reduces the number of queries and round trips to the database.  
 
-# Introduction 
+## Introduction 
 ACF together with WP custom types and ACF-to-Rest can provide the basis for a great headless CMS however due to the way ACF stores the data in the `wp_postmeta` and due to the API design of ACF (and ACF-to-Rest) this approach tends to be quite expensive. 
 
 
@@ -44,7 +46,7 @@ Finally, let's define the Person Field Group
 |`person_pets`      |The list of pets.  Type: `Relationship` of type `pet`.                |
 
 
-## Data Creation
+### Data Creation
 Having modelled our types using custom post types and ACF fields, let us create a small data set of 5 posts: 3 Pets, 1 Address and 1 Person so that we can understand the inefficiencies.  
  
 Our 3 Pets will be
@@ -80,7 +82,7 @@ If you have created the data successfully the post Mark should look as follows:
 <img class="step" src="{{ site.baseurl }}/images/acf/wordpress.png"/>
 
 
-## Data Retrieval - The n+1 resource problem
+### Data Retrieval - The n+1 resource problem
 Now that we have modelled our data and created our one person dataset (we went a bit overboard!), let's install the [acf-to-rest](https://wordpress.org/plugins/acf-to-rest-api/) API to retrieve this (awesome, great, adorable.. ok I'll stop!) person.  Once the plugin is installed, we can retrieve all person data by accessing the endpoint `http://<base-url>/wp-json/acf/v3/person`.  
 
 
@@ -137,7 +139,7 @@ Ok, you get the idea. This is quite inefficient! There must be another way!
 
 Well it turns out that retrieving additional data by querying additional resource endpoints is not uncommon in the headless CMSs universe.  In fact, most pricing models use this to their advantage.  Apart from the price implications, such back and forth chatter imposes limits: limits on the number of data elements we can show to a user at once (no user will wait ad-infinitum) and limits in our modelling capabilities (we start flattening relationships to reduce API calls and costs).  
 
-# Data Retrieval - A tale of multiple woes (Part 2)
+## Data Retrieval - A tale of multiple woes (Part 2)
 In the previous section we have outlined *the n+1 resource problem* but there is more... not in a Steve Jobs way.   Each relationship in our object graph comes with an expensive query cost which grows linearly with the number of results.  In order to understand the costs let us analyse the query log associated with retrieving all posts of type `Person`.  The query log which we will analyse is the following: 
 
 ```sql
@@ -269,7 +271,7 @@ Heuristically if a post type has `m` instances, there would be around `9 + (5 * 
  For a fully resolved object graph we would need around `14 + 24 + 14 = 52` queries. Ouch!
 
 
-# So doc, what's the problem?
+## So doc, what's the problem?
 So what causes all these inefficiencies? From the analysis above we can summaries the inefficiencies as follows: 
 
 1. There is an impedance mismatch between the object hierarchy created using WP custom yypes and ACF custom fields and the underlying database storage.  
@@ -285,7 +287,7 @@ Finally, the metadata problem.  If we look at the query log we can determine tha
 These three problems combined result in inefficient queries to the underlying database and hence slow retrieval of data.  
 
 
-# Objects, Objects Everywhere - The ACF Compiler! 
+## Objects, Objects Everywhere - The ACF Compiler! 
 WP is a CMS rooted in the concept of _posts_ but as the WP community matured, higher order concepts such as objects (or structures) were layered on top of the _posts_ concept.  ACF is one of the clear leaders in the abstraction race and through the use of [custom post types](https://codex.wordpress.org/Post_Types) and the [Metadata API](https://codex.wordpress.org/Metadata_API) it has allowed users to shift from a _posts_ world to an _object oriented_ (or a _structures_) world.  The shift in paradigm together with the introduction of the REST API in WP v4.7 has allowed WP to compete as a headless CMS with heavyweight contenders such as [Contentful](https://www.contentful.com/).    
 
 <img class="center" src="{{ site.baseurl }}/images/acf/objects-objects-everywhere.jpg"/>
@@ -379,7 +381,7 @@ select cmspost0_.ID as ID1_1_, cmspost0_.post_author as post_aut2_1_, cmspost0_.
 select cmspostmet0_.meta_id as meta_id1_0_, cmspostmet0_.meta_key as meta_key2_0_, cmspostmet0_.meta_value as meta_val3_0_, cmspostmet0_.post_id as post_id4_0_ from wp_postmeta cmspostmet0_ where (cmspostmet0_.meta_key in ('pet_name' , 'pet_age' , 'id')) and (cmspostmet0_.post_id in (11 , 12 , 13))
 ```
 
-# Class Annotations
+## Class Annotations
 Our previous example is a bit simplified.  In reality we would need to annotate the classes so that the _ACF Compiler_ can work out the most optimal queries and verify that the metadata in WP matches the static metadata on the class.  Fortunately, the annotations are pretty self explanatory.  The complete Person example is as follows:   
 
 
@@ -423,7 +425,7 @@ val executionPlan = astCompiler.compile(classOf[Person])
 val persons  = executionPlan.execute()
 ```
 
-# Graph Cycles and Caching
+## Graph Cycles and Caching
 Objects in an object graph may be referenced from multiple objects and may contain cycles.  Cycles and multiple references lead to inefficient queries and hence we need a way to identify whether two objects are equal.  In WP equality can be based on the post identifier (finally some good came out of posts!).    In the _ACF Compiler_ we will detect whether a class implements the `CmsPostIdentifier` interface and if it does, the compiler will reuse objects which have already been loaded through multiple references or cycles.  The Person example above can be update as follows: 
 
 ```scala
@@ -472,7 +474,7 @@ public class Pet implements CmsPostIdentifier {
 Note that we added a field `wordpressId` in the above example which stores the WP identifier and hence hold the definition of equality. The compiler will take care of setting the correct value to this field.  
 
 
-# Conclusion
+## Conclusion
 Historically WP was a CMS rooted in the concept of a "post" however as of version 3.0, WP enabled users to add [custom post types](https://codex.wordpress.org/Post_Types) and also opened the [Metadata API](https://codex.wordpress.org/Metadata_API).  Custom Post Types and ACF (which builds on top of the Metadata API) have allowed WP to move up the abstraction hierarchy and allow users to think in terms of objects rather than posts. Mapping between _post world_ and _object world_ is expensive in WP and might be a limiting factor in real world applications.  
 
 In this blog post I have outlined our efforts to directly address this issue and reduce retrieval time drastically.  On our production environments we have seen bootstrap times drop from 1 minute to a couple of seconds. We have tested this system extensively and we would love to share our initiative with the community.  

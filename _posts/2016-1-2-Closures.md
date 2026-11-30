@@ -3,25 +3,31 @@ layout: post
 title: Data Abstraction and Closures
 image: /images/sicp.jpg
 theme: fp
-summary: "SICP's picture language in JavaScript, to show data abstraction with closures."
+summary: "SICP's picture language, translated from Scheme to JavaScript, where painters are just functions. Combining them with closures builds intricate patterns from simple parts, and shows why stratified design keeps programs easy to change."
+cover: /images/covers/2016-1-2-closures.jpg
+cover_alt: "Illustration: Two giant hands arranging a recursive gallery of square picture frames, each frame holding a smaller copy of the same little waving figure, nested inside one another; small people rearranging the frames."
 ---
 <img class="title" src="{{ site.baseurl }}/images/sicp.jpg"/>
 This example is an adaptation of the SICP Picture Language example found in the book [Structure and Interpretation of Computer Programs](https://mitpress.mit.edu/sicp/full-text/book/book.html). In this exercise I will translate the original Scheme implementation to Javascript and use it as a tutorial to drive home the importance of closures, data abstraction.  The complete code can be found in the [**picturelang**](https://github.com/cloudmark/picturelang/). 
 
 
-# A Picture Language
+## A Picture Language
 This section present a simple language for drawing pictures that illustrates the power of data abstraction and closure, and also exploits higher order procedures in an essential way.The language is designed to make it easy to experiment with patterns such as this one
 
-<a class="jsbin-embed" href="https://jsbin.com/heduqev/embed?output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = SquareLimit(Wave(), 4);
+{% endcapture %}{% include painter.html code=pl caption="SquareLimit of the Wave painter, four levels deep" %}
 
 which are composed of repeated elements that are shifted and scaled.  In this language, the data objects being combined are represented as functions instead of objects or lists. The functions in this language satisfy the closure property.  This allows us to easily build arbitrary complicated patterns.
 
 In general an operation for combining data objects satisfies the closure property if the result of combining things with that o peration can themselves be combined using the same operation.  Closure is the key to power in any means of combination because it permits us to create _hierarchical_ structures - structures made up of parts, which themselves are made up of parts, and so on.
 
-# The picture language
+## The picture language
 Part of the elegance of this picture language is that there is only one kind of element, called a _painter_.  A painter draws an image that is shifted and scaled to fit within a designated parallelogram-shaped frame.  For example, there is a primitive painter we call `Wave` that makes a crude line drawing
 
-<a class="jsbin-embed" href="https://jsbin.com/cinus/embed?output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = Wave();
+{% endcapture %}{% include painter.html code=pl caption="The Wave painter" %}
 
 The Javascript code to use a `Wave` painter and draw it onto a `Frame` is the follows:
 
@@ -47,29 +53,46 @@ var painter =Wave();
 painter(frame)
 ```
 
-<a class="jsbin-embed" href="https://jsbin.com/temico/embed?output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var frame = new Frame(ctx, new Vector2(0, 0),
+                      new Vector2(240, 0),
+                      new Vector2(0, 240));
+var painter = Wave();
+painter(frame);
+{% endcapture %}{% include painter.html code=pl caption="The same Wave painter in a frame half the size" %}
 
 Painters can be more elaborate than this for example we can have a painter which paints an image retrieved from the web, for now we will stick to the simple `Wave` painter.
 
-To combine images, we use various operations that construct new painters from given painters (closure!).  For example `Besides` operation takes two painters and produces a new, compound painter that draws the first painter's image in the left half of the frame and the second painter's image in the right half of the frame.
+To combine images, we use various operations that construct new painters from given painters (closure!).  For example `Besides` operation takes two painters and produces a new, compound painter that draws the first painter's image in the left half of the frame and the second painter's image in the right half of the frame. Every example from here on is live: change the code and press **Run** (or Ctrl/⌘ + Enter) to see what it draws.
 
-<a class="jsbin-embed" href="https://jsbin.com/fibuli/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = Besides(Wave(), Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 Similarly, `Below` takes two painters and produces a compound painter that draws the first painter's image below the second painter's image.
 
-<a class="jsbin-embed" href="https://jsbin.com/dunini/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = Below(Wave(), Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 Some operations transform a single painter to produce a new painter.  For example `FlippedVert` takes a painter and produces a painter that draws its image upside-down,
 
-<a class="jsbin-embed" href="https://jsbin.com/tohuki/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = FlippedVert(Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 and `FlippedHorz` produces a painter that draws the original painter's image left-to-right reversed.
 
-<a class="jsbin-embed" href="https://jsbin.com/xasuzu/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = FlippedHorz(Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 `Wave4` is a painter that is build up in two stages starting from `Wave`.
 
-<a class="jsbin-embed" href="https://jsbin.com/hifiwo/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var Wave2 = Besides(Wave(), Wave());
+var painter = Below(Wave2, Wave2);
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 In building up a complex image in this manner we are exploting the fact that painters are closed under the language's means of combination.  The `Beside` and `Below` of two painters is itself a painter; therefore, we can use it as an element in making more complex painters.
 
@@ -95,7 +118,9 @@ function RightSplit(painter, n) {
 }
 ```
 
-<a class="jsbin-embed" href="https://jsbin.com/puwuxa/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = RightSplit(Wave(), 4);
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 We can produce balanced patterns by branching both upwards as well as towards the right
 
@@ -119,7 +144,9 @@ function CornerSplit(painter, n) {
     }
 }
 ```
-<a class="jsbin-embed" href="https://jsbin.com/zokaja/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = CornerSplit(Wave(), 4);
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 By placing four copies of a `CornerSplit` appropriately, we can obtain a pattern called `SquareLimit`, whose application to `Wave` is as follows:
 
@@ -131,14 +158,23 @@ function SquareLimit(painter, n){
 }
 ```
 
-<a class="jsbin-embed" href="https://jsbin.com/bibase/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+var painter = SquareLimit(Wave(), 4);
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
-# Higher Order Operations
+## Higher Order Operations
 In addition to abstracting patterns of combining painters, we can work at a higher level, abstracting patterns of combining painter operations.  That is, we can view the painter operations as elements to manipulate and can write means of combination for these elements - functions that take painter operations as arguments and create new painter operations.
 
 For example, `FlippedPairs` and `SquareLimit` each arrange four copies of painter's image in a square pattern; they differ only in how they orient the copies.  Below you can see the `FlippedPairs` code and output.
 
-<a class="jsbin-embed" href="https://jsbin.com/rumivu/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+function FlippedPairs(painter) {
+    var painter2 = Besides(painter, FlippedVert(painter));
+    return Below(painter2, painter2);
+}
+
+var painter = FlippedPairs(Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
 
 One way to abstract this pattern of painter combination is with the following function, which takes four one-argument painter operations and produces a painter operation that transforms a given painter with those four operations and arranges the result in a square.  `tl`, `tr`, `bl`, `br` are the transformations to apply to the top left copy, the top right copy, the bottom left copy and the bottom right copy respectively.
 
@@ -152,9 +188,22 @@ function SquareOfFour(tl, tr, bl, br){
 
 The `FlippedPairs` can be defined in terms of `SquareOfFour` as follows:
 
-<a class="jsbin-embed" href="https://jsbin.com/didonu/embed?javascript,output">JS Bin on jsbin.com</a><script src="https://static.jsbin.com/js/embed.min.js?3.34.1"></script>
+{% capture pl %}
+function SquareOfFour(tl, tr, bl, br) {
+    var top = Besides(tl, tr);
+    var bottom = Besides(bl, br);
+    return Below(bottom, top);
+}
 
-# Frames
+function FlippedPairs(painter) {
+    return SquareOfFour(painter, FlippedVert(painter),
+                        painter, FlippedVert(painter));
+}
+
+var painter = FlippedPairs(Wave());
+{% endcapture %}{% include painter.html code=pl edit=true %}
+
+## Frames
 Before we can show you how to implement painters and their means of combination, we must first consider frames.  A frame can be described by three vectors - an origin vector and two edge vectors.  The origin vector specifies the offset of the frame's origin from some absolute origin in the plane, and the edge vectors specify the offset of the frame's corners from its origin.  If the edges are perpendicular, the frame will be rectangular.  Otherwise the frame will be a more general parallelogram.  
 
 <center>
@@ -222,7 +271,7 @@ returns the same vector as
 frame.getOrigin();
 ```
 
-# Painters
+## Painters
 A painter is represented as a function that, given a frame as argument, draws a particular image shifted and scaled to fit the frame.  That is to say that if `p` is a painter and `f` is a frame, then we produce `p`'s  image in `f` by calling `p` with `f` as argument. 
 
 The details of how primitive painters are implemented depends on the particular characteristics of the graphics system and the type of image to be drawn.  In an html context we can create a painter for line drawings such as the `Wave` painter seen previously as follows: 
@@ -248,7 +297,7 @@ The segments are given using coordinates with respect to the unit square.  For e
 
 Representing painters as functions erects a powerful abstraction barrier in the picture language.  We can create and intermix all sorts of primitive painters, based on a variety of graphics capabilities. The details of their iimplementation do not matter.  Any function can serve as a painter, provided that it takes a frame as argument and draws something scaled to fit the frame.  
 
-# Transforming and combining painters
+## Transforming and combining painters
 An operation on painters (such as `FlippedVert` or `Besides`) works by creating a painter that invokes the original painters with respect to frames derived from the argument frame.  Thus, for example, `FlippedVert` does not have to know how a painter works in order to flip it - it just has to know how to turn a frame upside down.  The flipped painter just used the original painter by in the inverted frame. 
 
 Painter operations are based on the function `TransformPainter`, which takes as arguments a painter and information on how to transform a frame and produces a new painter.  The transformed painter, when called on a frame, transforms the frame and calls the origin painter on the transformed frame.  The arguments to `TransformPainter` are points (represented as vectors) that specify the corners of the new frame: When mapped into the frame, the first point specifies the new frame's origin and the other two specify the ends of its edges vectors.  Thus arguments within the unit square specify a frame contained within the original frame.  
@@ -340,7 +389,7 @@ function Besides(painter1, painter2) {
 
 Observe how the painter data abstraction, and in particular the representation of painters as functions, makes `Besides` easy to implement.  The `Besides` procedure need not know anything about the details of the component painters other than that each painter will draw something in its designated frame.  
 
-# Levels of language for robust design
+## Levels of language for robust design
 The picture langage exercises some of critical ideas about abstraction with procedures and data.  The fundamental data abstractions, painters, are implemented using functional representations, which enables the language to handle different basic drawing capabilities in a uniform way.  The means of combination satisfy the closure property, which permits us to easily build up complex designs.  Finally, all the tools for abstracting functions are available to us for abstracting means of combination for painters. 
 
 We have also obtained a glimpse of another crucial idea about language and program design.  This is the approach of _stratified design_, the notion that a complex system should be structures as a sequence of levels that are described using a sequence of languages.  Each level is constructed by combining parts that are regarded as primitive at the level, and the parts constructed at each level are used as primites at the next level.  The language used at each level of stratified design has primitives, and means of abstraction appropriate to the level of detail. 

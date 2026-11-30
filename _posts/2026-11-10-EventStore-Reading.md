@@ -5,7 +5,9 @@ image: /images/eventstore/logo-small.png
 date: 2026-11-10 00:01:00 +0100
 tags: [eventstore]
 theme: events
-summary: "Pulling, pushing and sharding, and exactly when a message arrives twice."
+summary: "Reading the log by pulling with your own bookmark, pushing over AMQP, or sharding across readers. You learn exactly when Wile can be charged twice, and why nothing is lost on restart."
+cover: /images/covers/2026-11-10-eventstore-reading.jpg
+cover_alt: "Illustration: A long ribbon of tickets that splits into several parallel lanes; some figures pull tickets towards them with ropes, while a fountain pushes tickets out to others."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
@@ -13,7 +15,7 @@ In the [first post]({{ site.baseurl }}/EventStore-Introducing/) we got Wile's or
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples).
 
-# Pull: A Bookmark, Not a Memory
+## Pull: A Bookmark, Not a Memory
 Think about how you read a long book. You do not remember every page you have read; you keep a bookmark, and when you pick the book up again you open it on the page *after* the bookmark. Fall asleep mid-chapter and, worst case, you re-read a page.
 
 A pull consumer works exactly like that. EventStore keeps **no state for a stream**: it does not know who you are or where you were last time. The consumer keeps one number, the index of the last message it processed, and the whole consumer is a loop around it:
@@ -41,7 +43,7 @@ Notice what is missing: there is no special case for "my process restarted", "Ev
 
 The stream itself is plain Server-Sent Events: lines of `event:` and `data:` with a blank line between events, which the JDK's `HttpClient` and a `BufferedReader` handle in about twenty lines (no SSE library needed, see the sample). Four kinds of events arrive: `connected` (once, with where the log currently ends), `message` (one per log entry), `heartbeat` (every five seconds, so proxies don't close a quiet connection) and `stream-ended` (only if you asked for an `endIndex`).
 
-## Move the Bookmark After, Never Before
+### Move the Bookmark After, Never Before
 The order of two lines decides what kind of consumer you have built:
 
 ```java
@@ -80,7 +82,7 @@ Line by line:
 
 Stop the consumer, have Wile order another rocket while it is down, start it again, and it carries on exactly where it stopped: `connected from 11, server is at 12`. Restart EventStore instead and you get the same result.
 
-## Inside EventStore: Recorded, Then Live
+### Inside EventStore: Recorded, Then Live
 Here is the tricky bit a pull API has to get right. Imagine you want to watch a football match that started an hour ago. Watch the recording first and then switch to live, and you miss whatever happened in between. Switch to live first and you see some goals twice. The trick is to start recording the live feed *before* you sit down with the recording, and skip what you have already seen. EventStore does exactly this for every stream:
 
 <img class="center" style="width: 720px" alt="The stream replays 1 to 5 from the database while live messages queue up; 4 and 5 are skipped from the queue" src="{{ site.baseurl }}/images/eventstore/es-handoff.png"/>
@@ -97,7 +99,7 @@ private boolean hasAlreadySeen(MessageTo messageTo) {
 
 Nothing can be missed, because registration comes before the replay plan; nothing can be sent twice, because anything at or below the replay's last index is dropped. That holds for one connection; across reconnects, your bookmark takes over.
 
-## Hold Your Fire While Catching Up
+### Hold Your Fire While Catching Up
 A mistake I have seen more than once: a consumer sends an email whenever an order is cancelled. It is redeployed with an empty bookmark, replays history, and sends Wile forty emails about rockets he cancelled last month :scream:. Replaying should rebuild state, not repeat side effects. The `connected` event tells you where the log ended when you connected, so a consumer knows when it has caught up; until then, update state but hold back emails, alerts and webhooks. The last post builds exactly this, including its subtle catch.
 
 Because the bookmark belongs to the client, a replay is also just a stream with a different bookmark. Want every `OrderPlaced` up to index 4 without touching the main consumer?
@@ -108,7 +110,7 @@ CHECKPOINT_FILE=/tmp/placed.cp END_INDEX=4 STREAM_TYPES=OrderPlaced mvn -q -f sa
 
 Two sharp edges before you build one: EventStore ignores the SSE `Last-Event-ID` header (resume with `startIndex`), and browsers cannot use `EventSource` here because it cannot send an `Authorization` header, so use `fetch()` with a streaming body reader instead.
 
-# Push: Let EventStore Keep the Bookmark
+## Push: Let EventStore Keep the Bookmark
 Pulling is perfect for dashboards and replays. For a fleet of backend services that already speak AMQP it means every team re-implements the same bookkeeping, so EventStore offers to keep the bookmark instead. A push consumer is called an **interface** and lives in configuration:
 
 ```yaml
@@ -146,14 +148,14 @@ The two acknowledgements mean very different things. Think of a parcel courier: 
 
 Why the `serverCorrelationUUID` header? Every EventStore run picks a fresh one, and acknowledgements whose header does not match the current run are dropped. After a restart EventStore decides where to resume from its own saved bookmark and re-sends everything after it, so an acknowledgement still in flight from the previous run refers to a delivery that has already been re-sent. One source of truth: the saved bookmark plus this run's acknowledgements.
 
-## From Acknowledgements to a Bookmark
+### From Acknowledgements to a Bookmark
 Acknowledgements can arrive in any order, especially with several consumers on one queue. EventStore keeps them in a sorted set and only moves the bookmark over a **contiguous** run of indices, and only in **whole batches**:
 
 <img class="center" style="width: 720px" alt="Indices 16 to 24 and 26 are acknowledged; the bookmark is saved at 20 and 26 waits for the missing 25" src="{{ site.baseurl }}/images/eventstore/es-bookmark.png"/>
 
 If 7 is acknowledged before 6, the bookmark waits at 5; it can never jump over a message nobody processed. And with the default batch of 1,000, the database sees one write per thousand messages rather than a thousand writes. That second rule is a deliberate trade, and it is exactly where duplicates come from.
 
-## Exactly When Wile Gets Charged Twice
+### Exactly When Wile Gets Charged Twice
 Start EventStore with that configuration on a log that already has some history:
 
 ```text
@@ -186,7 +188,7 @@ on conflict do nothing;   -- 0 rows: already processed, roll back the charge and
 
 And acknowledge duplicates to EventStore too, otherwise the bookmark never moves past them.
 
-## Realtime: Fire and Forget
+### Realtime: Fire and Forget
 ACME's notifications service tells Wile his rocket has shipped. Miss one and Wile finds out when the parcel lands on his head anyway. For that there is a `realtime` interface: no ack queue, no bookmark, no catch-up, each message published once as it is committed. "Fire and forget" is only a good choice if you know what gets forgotten:
 
 | Situation | realtime | replayable |
@@ -198,7 +200,7 @@ ACME's notifications service tells Wile his rocket has shipped. Miss one and Wil
 
 That last row hides a rough edge I found while testing :warning:. A failed publish stops the interface's actor and nothing restarts it, so after a broker outage an interface stays silent until EventStore itself restarts. Replayable interfaces recover everything on that restart; realtime ones lose everything in between. It is a known issue with a clear fix, and until it ships, "broker outage" should be followed by "restart EventStore".
 
-# Sharding: More Readers, One Rule
+## Sharding: More Readers, One Rule
 Sooner or later one pull consumer cannot keep up: the work per message gets heavier and ACME gets busier (Wile has discovered next-day delivery). The hard part of running more readers is splitting the work so that nothing is handled twice, nothing is dropped, and messages that belong together stay with the same reader, in order.
 
 Picture a post office with three clerks: letters are shared out by surname, so every letter lands with exactly one clerk and all the Coyote family's letters land with the same one. EventStore's sharding is that rule, with the `userId` as the surname. Any stream can ask for its shard:
@@ -234,7 +236,7 @@ Every one of the 292 messages was delivered exactly once, and every customer app
 
 How does this compare to Kafka partitions? Kafka sorts letters into bags **at the door**: the partition is chosen when a message is written, and the number of bags is fixed. EventStore sorts **at the desk**: there is one log, and each stream applies the hash as it reads. So you can pick any number of readers, change it whenever you like, and the split applies to history too. The cost is that every reader's stream reads the whole log inside EventStore; sharding spreads the *processing*, not the reading. To change the number of readers safely, stop all the old ones, start the new layout from the **lowest** of their bookmarks, and let idempotency absorb the overlap.
 
-# Conclusion :tada:
+## Conclusion :tada:
 In this blog post we read the log three ways. In summary:
 
  - **Pull**: the client owns one number; move it after processing, reconnect to recover, and hold side effects until you have caught up.

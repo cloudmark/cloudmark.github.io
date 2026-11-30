@@ -1,0 +1,188 @@
+<figure class="fig tanim" id="boot-anim">
+<div class="tanim-stage"><canvas aria-label="Animation of the bootstrap: one run's 1,018 test predictions are resampled with replacement, each resample is scored, 2,000 scores build a histogram whose middle 95% is the range, and the same resamples applied to two runs give a range for their difference." role="img"></canvas></div>
+<div class="tanim-ctl"><button type="button" data-act="play" aria-pressed="false">Play</button><button type="button" data-act="replay">Replay</button><span class="tanim-pos" aria-live="polite"></span></div>
+<ol class="tanim-steps">
+<li>Start from one run's 1,018 test predictions. They are fixed: nothing is trained again.</li>
+<li>Draw 1,018 pairs from them at random, with replacement. Some pairs come up twice or more, and about a third do not come up at all.</li>
+<li>Score that new sample exactly as before. It gives a slightly different AU-PRC.</li>
+<li>Repeat 2,000 times. The scores pile up into a histogram.</li>
+<li>Cut off the lowest 2.5% and the highest 2.5%. What is left is the 95% range drawn around every run.</li>
+<li>To compare two runs, score both on the same 2,000 samples and take the difference each time. If the range of differences crosses zero, it is too close to call.</li>
+<li>If the whole range sits on one side of zero, that method is clearly ahead.</li>
+</ol>
+<figcaption>The bootstrap, drawn from the report's own resamples: the same seed and the same 2,000 draws as its <code>bootstrap.py</code>. Steps 1–5 use Claude Opus 5.5 with the skill and reasoning off; steps 6 and 7 compare the two methods for Opus 5.5 and Haiku 4.5, both with reasoning off. Click a step to jump to it.</figcaption>
+</figure>
+<script type="application/json" id="boot-anim-data">{% include figs/skill-sm-bootdata.json %}</script>
+<script>
+  // A 3Blue1Brown-style walk through the bootstrap, from the report's own 2,000 resamples (see skill-sm-bootdata.py).
+  (function () {
+    var fig = document.getElementById('boot-anim'); if (!fig) return;
+    var D = JSON.parse(document.getElementById('boot-anim-data').textContent);
+    var cv = fig.querySelector('canvas'), cx = cv.getContext('2d');
+    var W = 1280, H = 720;
+    var C = { bg: '#0e1016', ink: '#ece6e2', dim: '#8d8f99', blue: '#58c4dd', red: '#fc6255', grey: '#9aa0a6', yellow: '#f4d345', teal: '#5cd0b3', indigo: '#9fa5ff' };
+    var SCENES = [0, 3.2, 9.6, 13.4, 21, 26.4, 33, 39.5];
+    var TITLES = ['One run, 1,018 test predictions', 'Draw 1,018 pairs, with replacement', 'Score the new sample',
+                  'Repeat 2,000 times', 'The middle 95% is the range', 'Two runs, the same draws', 'Clearly ahead'];
+    var steps = fig.querySelectorAll('.tanim-steps li'), pos = fig.querySelector('.tanim-pos'), play = fig.querySelector('[data-act="play"]');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ease = function (u) { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+    var lerp = function (a, b, u) { return a + (b - a) * u; };
+    var seed = 11; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+    // the grid of test pairs, and the first resample's counts
+    var N = D.n, G = [];
+    for (var i = 0; i < N; i++) G.push({ x: 92 + (i % 34) * 10.2, y: 196 + Math.floor(i / 34) * 10.2, c: D.y[i] ? C.blue : C.red, k: D.first[i] });
+    var never = D.first.filter(function (k) { return k === 0; }).length, twice = D.first.filter(function (k) { return k >= 2; }).length;
+    var flick = []; for (var f = 0; f < 40; f++) { var a = []; for (var j = 0; j < N; j++) a.push(rnd()); flick.push(a); }
+
+    // histograms
+    function hist(vals, lo, hi, bins, k) {
+      var h = new Array(bins).fill(0), n = Math.min(vals.length, k == null ? vals.length : k);
+      for (var i = 0; i < n; i++) { var b = Math.floor((vals[i] - lo) / (hi - lo) * bins); if (b >= 0 && b < bins) h[b]++; }
+      return h;
+    }
+    var BL = .855, BH = .945, BB = 45, full = hist(D.boot, BL, BH, BB), fmax = Math.max.apply(null, full);
+    var DL = -.06, DH = .17, DB = 58, P0 = D.pairs[0], P1 = D.pairs[1];
+    var h0 = hist(P0.d, DL, DH, DB), h1 = hist(P1.d, DL, DH, DB), dmax = Math.max(Math.max.apply(null, h0), Math.max.apply(null, h1));
+
+    var t = 0, playing = false, last = 0, raf = null;
+    function scene(time) { for (var s = SCENES.length - 2; s >= 0; s--) if (time >= SCENES[s]) return s; return 0; }
+    function u(s, dur, delay) { return ease((t - SCENES[s] - (delay || 0)) / (dur || 1.6)); }
+    function size() {
+      var w = cv.parentNode.clientWidth, dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr); cv.style.height = (w * H / W) + 'px';
+      cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); draw();
+    }
+    function text(s, x, y, o) {
+      o = o || {}; cx.save(); cx.globalAlpha = o.a == null ? 1 : Math.max(0, o.a);
+      cx.fillStyle = o.c || C.ink; cx.textAlign = o.al || 'left'; cx.textBaseline = 'middle';
+      cx.font = (o.it ? 'italic ' : '') + (o.w || 400) + ' ' + (o.s || 22) + 'px ' + (o.f || '"Newsreader", Georgia, serif');
+      cx.fillText(s, x, y); cx.restore();
+    }
+    function line(x1, y1, x2, y2, c, w, a, dash) { cx.save(); cx.globalAlpha = a; cx.strokeStyle = c; cx.lineWidth = w; if (dash) cx.setLineDash(dash); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.restore(); }
+
+    // the histogram panel for one run (scenes 3-5)
+    var HX0 = 560, HX1 = 1180, HY = 560, HT = 250;
+    var HXs = function (v) { return HX0 + (v - BL) / (BH - BL) * (HX1 - HX0); };
+    function drawHist(k, a) {
+      var h = hist(D.boot, BL, BH, BB, k), bw = (HX1 - HX0) / BB;
+      line(HX0, HY, HX1, HY, C.dim, 2, a);
+      [.86, .88, .90, .92, .94].forEach(function (v) { line(HXs(v), HY, HXs(v), HY + 7, C.dim, 2, a); text(v.toFixed(2), HXs(v), HY + 26, { al: 'center', s: 17, c: C.dim, a: a }); });
+      text('AU-PRC of each resample', (HX0 + HX1) / 2, HY + 58, { al: 'center', s: 19, c: C.dim, a: a, it: true });
+      cx.save(); cx.globalAlpha = a;
+      for (var b = 0; b < BB; b++) {
+        if (!h[b]) continue;
+        var mid = BL + (b + .5) / BB * (BH - BL), inside = mid >= D.lo && mid <= D.hi;
+        cx.fillStyle = t >= SCENES[4] ? (inside ? C.yellow : '#5b5e68') : C.blue;
+        var hh = h[b] / fmax * HT; cx.fillRect(HX0 + b * bw + 1, HY - hh, bw - 2, hh);
+      }
+      cx.restore();
+      text(k.toLocaleString('en') + (k === 1 ? ' resample' : ' resamples'), HX1, 250, { al: 'right', s: 20, c: C.ink, a: a, it: true });
+    }
+
+    // the difference panel (scenes 5-6)
+    var QX0 = 200, QX1 = 1080, QY = 560, QT = 260;
+    var QXs = function (v) { return QX0 + (v - DL) / (DH - DL) * (QX1 - QX0); };
+
+    function draw() {
+      var s = scene(t);
+      cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H);
+      var tu = ease((t - SCENES[s]) / .7);
+      text(TITLES[s], W / 2, 52, { al: 'center', s: 34, a: tu, w: 500 });
+      text('step ' + (s + 1) + ' of 7', W / 2, 92, { al: 'center', s: 16, c: C.dim, a: tu, f: '"Albert Sans", system-ui, sans-serif' });
+
+      // ── scenes 0-4: the grid of one run's test pairs
+      if (s <= 4) {
+        var gA = s === 4 ? 1 - u(4, 1) * .65 : 1;
+        var sweep = s >= 1 ? (s === 1 ? ease((t - SCENES[1] - .6) / 3.6) : 1) : 0;   // how far the first resample has been applied
+        var flickOn = s === 3 && t < SCENES[4] - .4, fi = Math.floor((t - SCENES[3]) * 10) % flick.length;
+        for (var i = 0; i < N; i++) {
+          var g = G[i], applied = i / N < sweep, k = applied ? g.k : 1;
+          if (flickOn) { var r = flick[fi][i]; k = r < .37 ? 0 : r < .74 ? 1 : r < .92 ? 2 : 3; }
+          cx.globalAlpha = gA * (k === 0 ? .14 : 1);
+          cx.fillStyle = g.c;
+          cx.beginPath(); cx.arc(g.x, g.y, 3.2, 0, Math.PI * 2); cx.fill();
+          if (k >= 2) { cx.strokeStyle = C.yellow; cx.lineWidth = 1.4; cx.beginPath(); cx.arc(g.x, g.y, 3.2 + (k - 1) * 1.9, 0, Math.PI * 2); cx.stroke(); }
+        }
+        cx.globalAlpha = 1;
+        text('1,018 test pairs · blue binds, red does not', 92, 160, { s: 19, c: C.dim, a: gA });
+        if (s === 0) text('AU-PRC = ' + D.ap.toFixed(3), 800, 380, { al: 'center', s: 44, c: C.yellow, a: u(0, 1, .6), it: true, w: 500 });
+        if (s === 1 || s === 2) {
+          var cA = s === 1 ? ease((t - SCENES[1] - 3.8) / 1) : 1;
+          text('never drawn: ' + never, 800, 300, { s: 24, c: C.grey, a: cA, it: true });
+          text('drawn twice or more: ' + twice, 800, 344, { s: 24, c: C.yellow, a: cA, it: true });
+          text('the rest: once', 800, 388, { s: 24, c: C.ink, a: cA, it: true });
+        }
+        if (s === 2) {
+          var sc = u(2, 1, .2);
+          text('AU-PRC of this sample = ' + D.first_ap.toFixed(3), 800, 470, { s: 28, c: C.yellow, a: sc, it: true, w: 500 });
+          text('the original was ' + D.ap.toFixed(3), 800, 512, { s: 20, c: C.dim, a: sc, it: true });
+        }
+        if (s >= 3) {
+          // 2,000 resamples arrive, slowly at first and then in a rush
+          var k = s === 3 ? Math.max(1, Math.round(2000 * Math.pow(Math.max(0, Math.min(1, (t - SCENES[3]) / 6.6)), 2.2))) : 2000;
+          drawHist(k, 1);
+          if (s === 4) {
+            var r4 = u(4, 1.2, .4);
+            var x0 = HXs(D.lo), x1 = HXs(D.hi), xa = HXs(D.ap);
+            line(x0, 290, x0, HY, C.yellow, 2, r4, [6, 6]); line(x1, 290, x1, HY, C.yellow, 2, r4, [6, 6]);
+            line(xa, 270, xa, HY, C.ink, 2.5, r4);
+            text(D.lo.toFixed(3), x0, 280, { al: 'center', s: 20, c: C.yellow, a: r4, it: true });
+            text(D.hi.toFixed(3), x1, 280, { al: 'center', s: 20, c: C.yellow, a: r4, it: true });
+            text('the run: ' + D.ap.toFixed(3), xa, 250, { al: 'center', s: 20, c: C.ink, a: r4, it: true });
+            text('2.5% cut off each side', (HX0 + HX1) / 2, 214, { al: 'center', s: 18, c: C.dim, a: r4, it: true });
+          }
+        }
+      }
+
+      // ── scenes 5-6: the difference between two runs on the same draws
+      if (s >= 5) {
+        var A = u(5, 1), m = s === 6 ? u(6, 1.8) : 0, bw = (QX1 - QX0) / DB;
+        line(QX0, QY, QX1, QY, C.dim, 2, A);
+        [-.05, 0, .05, .1, .15].forEach(function (v) { line(QXs(v), QY, QXs(v), QY + 7, C.dim, 2, A); text((v > 0 ? '+' : '') + v.toFixed(2), QXs(v), QY + 26, { al: 'center', s: 17, c: C.dim, a: A }); });
+        text('state machine minus skill, on each of the 2,000 resamples', (QX0 + QX1) / 2, QY + 60, { al: 'center', s: 19, c: C.dim, a: A, it: true });
+        line(QXs(0), 220, QXs(0), QY, C.ink, 2.5, A);
+        text('no difference', QXs(0), 206, { al: 'center', s: 18, c: C.ink, a: A, it: true });
+        cx.save(); cx.globalAlpha = A;
+        for (var b = 0; b < DB; b++) {
+          var hh = lerp(h0[b], h1[b], m) / dmax * QT;
+          if (hh <= 0) continue;
+          var mid = DL + (b + .5) / DB * (DH - DL), P = m < .5 ? P0 : P1, inside = mid >= P.lo && mid <= P.hi;
+          cx.fillStyle = inside ? (m < .5 ? C.grey : C.indigo) : '#4a4d57';
+          cx.fillRect(QX0 + b * bw + 1, QY - hh, bw - 2, hh);
+        }
+        cx.restore();
+        var P = s === 6 ? P1 : P0, lA = s === 6 ? ease((t - SCENES[6] - 1.8) / 1) : u(5, 1, 1);
+        var L = QXs(P.lo), R = QXs(P.hi);
+        line(L, 250, R, 250, P === P0 ? C.grey : C.indigo, 4, lA); line(L, 240, L, 260, P === P0 ? C.grey : C.indigo, 3, lA); line(R, 240, R, 260, P === P0 ? C.grey : C.indigo, 3, lA);
+        text(P.model + ', reasoning ' + P.effort + ': state machine ' + P.sm.toFixed(3) + ', skill ' + P.skill.toFixed(3), W / 2, 140, { al: 'center', s: 21, c: C.ink, a: lA, it: true });
+        text('95% range ' + (P.lo > 0 ? '+' : '') + P.lo.toFixed(3) + ' to ' + (P.hi > 0 ? '+' : '') + P.hi.toFixed(3), (L + R) / 2, 296, { al: 'center', s: 20, c: P === P0 ? C.grey : C.indigo, a: lA, it: true });
+        text(P === P0 ? 'crosses zero: too close to call' : 'all on one side: the state machine is clearly ahead', W / 2, 650, { al: 'center', s: 26, c: P === P0 ? C.ink : C.yellow, a: lA, w: 500, it: true });
+      }
+      steps.forEach(function (li, i) { li.classList.toggle('cur', i === s); li.classList.toggle('done', i < s); });
+      pos.textContent = 'Step ' + (s + 1) + ' of 7';
+    }
+
+    function frame(now) {
+      if (!playing) return;
+      t += Math.min(.05, (now - last) / 1000); last = now;
+      if (t >= SCENES[SCENES.length - 1]) { t = SCENES[SCENES.length - 1] - .001; stop(); }
+      draw(); if (playing) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (t >= SCENES[SCENES.length - 1] - .01) t = 0; playing = true; last = performance.now(); play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); raf = requestAnimationFrame(frame); }
+    function stop() { playing = false; cancelAnimationFrame(raf); play.textContent = 'Play'; play.setAttribute('aria-pressed', 'false'); }
+    play.addEventListener('click', function () { playing ? stop() : start(); });
+    fig.querySelector('[data-act="replay"]').addEventListener('click', function () { stop(); t = 0; start(); });
+    steps.forEach(function (li, i) { li.addEventListener('click', function () { stop(); t = SCENES[i + 1] - .01; draw(); }); });
+    window.addEventListener('resize', size);
+    fig.classList.add('js');
+    size();
+    if (still) { t = SCENES[5] - .01; draw(); return; }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: .55 });
+      io.observe(cv);
+    }
+    if (document.fonts) document.fonts.ready.then(draw);
+  })();
+</script>

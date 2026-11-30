@@ -3,13 +3,15 @@ layout: post
 title: Lambda Calculus is Dead! Long live Lambda Calculus!
 image: /images/lambda/haskell.png
 theme: fp
-summary: "Numbers, booleans and recursion from nothing but functions."
+summary: "Lambda calculus is usually shown off with numbers and recursion. Here it goes to work on an everyday CMS problem instead: finding every URL for the sitemap, and each page's alternate language URLs."
+cover: /images/covers/2018-03-05-lambda-calculus.jpg
+cover_alt: "Illustration: Small figures building a tall tower and a bridge entirely out of identical small arch-shaped blocks, the tower spiralling up into the sky and repeating itself."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/lambda/haskell.png"/>  
 Introduced by Alonzo Church in the 1930s, $\lambda$-calculus can be considered as the smallest computation programming language of the world. Reading through the various tutorials one can find various examples which showcase its universality; addition, conditional operators, equality and inequality and recursion.  One thing which always intrigued me is how applicable is $\lambda$-calculus to everyday problems such as finding the set of URLs in a sitemap or a set of alternate language urls? _The question is obviously rhetorical since we know that $\lambda$-calculus is Turing complete!_ Can we model a "modern" problem in terms of $\lambda$-calculus and will such a problem still feel natural? The answer is yes! In this post we are going to apply $\lambda$-calculus in an SEO domain, specifically to construct a Sitemap and to find the hreflang for a language. 
 
-# $\lambda$-Calculus
+## $\lambda$-Calculus
 <div class="example">
     <b>Disclaimer to a future math reader!</b> If you are mathsy and you might feel like pulling your hair out after reading this (mathematical loose hand-wavy) document, rather than going on an epic rant about how useless I am please help out! After all I’m not a Mathematician 🙂 but I'd love to learn! 
 </div>
@@ -49,7 +51,7 @@ Notation-wise we will use the following rules:
 - Outermost parenthesis are omitted: $E_1 \ldots E_2 \equiv (E_1 \ldots E_2)$
 
 
-## Free and Bound Variables
+### Free and Bound Variables
 In $\lambda$-calculus all names are local to definition.  In the function $\lambda \textit{x}.\textit{x}$ we say that $\textit{x}$ is "bound" since its occurrence in the body of the definition is preceded by $\lambda \textit{x}$.  A name not preceded by $\lambda$ is called a "free variable".
 
 The set of free variables can be defined recursively:
@@ -74,7 +76,7 @@ $$
 \end{eqnarray*}
 $$
 
-## $\beta$-Reduction
+### $\beta$-Reduction
 In $\lambda$-calculus there is one computational rule called $\beta-$reduction: $((\lambda\textit{x}.s)\texttt{t})$ can be reduced to $\textit{s}[\texttt{t}/\textit{x}]$, the result of replacing the arguments $\texttt{t}$ for the formal parameter $\textit{x}$ in $s$. 
 _Note: It is assumed that no substitution will mix free and bound identifiers and hence we will omit the discussion of $\alpha$-reduction._ Some examples are:
 
@@ -147,7 +149,7 @@ $$
 \end{eqnarray*}
 $$
 
-## Context  
+### Context  
 Given a $\lambda$-expression of the form 
 
 $$
@@ -186,7 +188,7 @@ $$
  $$
 
 
-# Expression Tree
+## Expression Tree
 Starting with a $\lambda$-expression at the root, one can visualise all the reduction steps leading to the normalised expression in a tree.  As an example let us consider how the reduction sequence for $(\lambda \textit{lang}.  \textit{lang}) \texttt{en}$ can be represented.
 
 <img class="step minimal" style="width: 280px"  src="{{ site.baseurl }}/images/lambda/1.png"/>
@@ -210,7 +212,7 @@ can be represented as follows
 Notation-wise we will use $\psi((\lambda n_1\ldots\lambda n_{k} \cdot n_1\ldots n_{k})c_1\ldots c_{k})$ or $\psi(\omega(c_1\ldots c_{k}))$ to refer to the sequence of reductions i.e.  expression tree.   
 
 
-# Expression Sets
+## Expression Sets
 Reduction trees discussed in the previous section represent the normalisation steps for a given expression $\omega(c_1c_2\ldots c_{k})$ where $c_1,\ldots,c_{k}$ is in a given configuration.  If $c_{1} \in  \mathcal{C}\_{1}, c_{2} \in \mathcal{C}\_{2}, \ldots, c_{k} \in \mathcal{C}\_{k}$ we can build the set of all expression trees by normalising all expressions in the set
 
 $$
@@ -262,7 +264,7 @@ $$
 $$
 
 
-## Free/Bound/Partial Reduction Sets
+### Free/Bound/Partial Reduction Sets
 Leaf nodes in a reduction set represent normalised expressions.  If **all** leaf expressions (normalised expressions) are bound expressions we say that the reduction set is a _bound reduction set_.  The example below illustrates a bound reduction set.
 
 <img class="step minimal" style="width: 350px"  src="{{ site.baseurl }}/images/lambda/7.png"/>
@@ -275,8 +277,8 @@ If **no** normalised expressions are bound  - that is all leaf expressions are f
 
 <img class="step minimal" style="width: 290px"  src="{{ site.baseurl }}/images/lambda/9.png"/>
 
-# Serialisation and de-serialisation
-## Serialisation
+## Serialisation and de-serialisation
+### Serialisation
 Given a $\lambda-$expression of the form 
 
 $$
@@ -345,7 +347,7 @@ $$
 
 where the constant `slots` in Finnish is serialised to _kolikkopelit_.
 
-## Deserialisation
+### Deserialisation
 Deserialisation maps a string representation back to the context.  
 
 $$
@@ -379,7 +381,7 @@ $$
 \end{eqnarray*} 
 $$
 
-# Search
+## Search
 Search enables us to find a particular expression tree in an expression set.  In order to create a search function we will first define a match function for expressions.  The match function takes a source (_source_) $\lambda$-expression and a search $\lambda$-expression (_se_) and returns a true if 
 
 $$
@@ -421,7 +423,7 @@ $$
 \end{equation*}
 $$
 
-# Search Properties
+## Search Properties
   In this section we shall look at two search properties: the search identity and freed context identity.
   
   <div class="example">
@@ -434,7 +436,7 @@ $$
 </div>
 
 
-## Search identity
+### Search identity
 The number of normalised expression nodes a set can have is dependant on the context.  Specifically it is the cartesian product of all contexts $\mathcal{C}\_{1}\ldots \mathcal{C}\_{k}$.  The set of normalised expressions in a bound expression set $\mathcal{RS}$ implies that there is one and only one reduction to any $c' \in \mathcal{C}\_{1} \times \ldots \times \mathcal{C}\_{k}$.  Thus, any search starting from a bound context $c'$ will find the same normalised node $c'$.  We call this the **search identity**.
 
 Let's for instance search for
@@ -503,7 +505,7 @@ $$
 \end{eqnarray*}
 $$
 
-## Freed context search
+### Freed context search
 Searching for a bound expression tree will not yield meaningful results. In general we are interested in searching for expression trees  which are _similar_ to a search expression tree.  In order to generalise a normalised expression  tree we will substitute one or more `constants` with free variables.  Consider the following expression set
 
 > In general one would search for a bound expression tree to uniquely identify the expression tree within an expression set  
@@ -569,7 +571,7 @@ $$
 \end{eqnarray*}
 $$
 
-# Nothing! Give me Nothing!
+## Nothing! Give me Nothing!
 Given the $\lambda$-expression 
 
 $$
@@ -637,7 +639,7 @@ $$
 
 We will typically omit $\varnothing$ from the expression set for clarity.  
 
-### Search including nothing
+#### Search including nothing
 As the $\varnothing$ is a constant, search does not need to be modified. Lets search for the expression tree $\psi(\omega({\texttt{en }\varnothing}))$ in the expression set 
 
 $$
@@ -698,10 +700,10 @@ $$
 \end{eqnarray*}
 $$
 
-# Integrating this with the Content Management System
+## Integrating this with the Content Management System
 In this section we shall discuss how the $\lambda$-calculus can be applied to solve two SEO problems: getting all the paths of the site and getting a path's alternates in other languages.
 
-## Constructing the Partial Expression Set
+### Constructing the Partial Expression Set
 Constructing an internationalised sitemap can be translated to the problem of serialising a bound expression set.  But how does one construct such a bound expression set? All URLs on our website are saved in a Content Management System (CMS) and follow one of the following forms:  
 
 $$
@@ -727,7 +729,7 @@ where $c_{1}=\textit{lang}$, $c_{2} \in \\{ \texttt{slots}, \varnothing \\}$ and
 Such an expression set is a partial expression set and needs to be bound in order to retrieve a site's sitemap. Recall from earlier that free variables represent a marginalisation of `constants` for a particular type $\mathcal{C}\_{k}$.  In this case _lang_ represents a marginalisation of all constants of type $\mathcal{C}\_{lang}$ and $\textit{slug}$ represents a marginalisation of all constants of type $\mathcal{C}\_{slug}$.  Resolvers provide a means of finding the set of `constants` $c\_{k}$ for a type $\mathcal{C}\_{k}$ when $c\_{k}$ is a _free variable_. 
 
 
-### Constructing the Bound Expression Set - Resolvers
+#### Constructing the Bound Expression Set - Resolvers
 A resolver function $r$ is a function which takes a context $c_{k}$ and returns the set of all possible **bound** values $\mathcal{C}\_{k}$.  This is required when the value $c\_{k}$  has been marginalised by a free variable.  
 
 $$
@@ -783,10 +785,10 @@ $$
 $$
 
 
-# 99 Problems! Sitemap and Alternates ain't one!
+## 99 Problems! Sitemap and Alternates ain't one!
 Having constructed the bound expression set we will now tackle the problem of serialising the complete sitemap and the problem of finding a list of alternate URLs from any given URL.  
 
-## Getting all the paths of the site for sitemap
+### Getting all the paths of the site for sitemap
 Having constructed the bound expression set we can obtain the set of URLs by  passing each normalised expression through an internationalisation serialisation function $f_{int}$.  For visualisation purposes, we shall display the serialised form after passing it through the serialisation function handling internationalisation $f_{int}$ below the node.  Due to space limitations, we shall omit drawing the $\varnothing$ nodes.
 
 <img class="step minimal" style="width: 750px"  src="{{ site.baseurl }}/images/lambda/14.png"/>
@@ -813,7 +815,7 @@ $$
 \end{eqnarray*}
 $$
 
-## Getting alternate paths
+### Getting alternate paths
 Given a bound expression set $\mathcal{RS}$ how does one find all alternate URLs from a source URL?  This problem can be solved by using the search functionality discussed in Section [search](#search) .  In essence we want to search the bound expression set $\mathcal{RS}$ using the normalised expression tree deserialised from the source URL.  Since the language is not important the context $c_{1}$ - representing the language - will be marginalised in the search expression tree. 
 
 As an example, let us assume that a client requested the page `/fi/kolikkopelit/gonzofi/` annotated with $^\dagger$ below.
@@ -848,5 +850,5 @@ $$
 
 We will use the filter function $p(c) \rightarrow c_{1}\ne \texttt{en} \wedge c_{2} \ne \texttt{slots} \wedge c_{3} \ne \texttt{gonzo} $ to filter out the original URL.  
 
-# Conclusion
+## Conclusion
 In this post we have defined a model using $\lambda$-calculus which can be applied to common SEO problems namely the problem of retrieving all site URLs and the problem of retrieving all alternate URLs. Hopefully you find these ideas interesting! Stay safe and keep hacking!

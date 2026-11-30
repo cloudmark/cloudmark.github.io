@@ -1,0 +1,57 @@
+<figure class="fig bwid" id="boot-widget">
+<div class="bwid-stage">
+  <div class="bwid-read" aria-live="polite">
+    <div><span class="bwid-k">0</span><small>resamples drawn</small></div>
+    <div><span class="bwid-last">–</span><small>score of the last one</small></div>
+    <div><span class="bwid-range">–</span><small>middle 95% so far</small></div>
+  </div>
+  <svg class="fig-svg bwid-svg" viewBox="0 0 700 260" role="img" aria-label="Histogram of the resample scores drawn so far"></svg>
+  <div class="bwid-ctl">
+    <button type="button" data-n="1">Draw one</button><button type="button" data-n="100">Draw 100</button><button type="button" data-n="2000">Draw them all</button><button type="button" data-n="0">Start again</button>
+  </div>
+</div>
+<figcaption>Every score here is one of the report's real 2,000 resamples of the Claude Opus 5.5 run (skill, reasoning off), drawn in the same order as <code>bootstrap.py</code>. Watch the middle 95% settle as more resamples arrive: with all 2,000 it is 0.881 to 0.923, around the run's 0.903.</figcaption>
+</figure>
+<script type="application/json" id="boot-widget-data">{% include figs/skill-sm-bootdata.json %}</script>
+<script>
+  // Draw the report's real resample scores one by one (or in batches) and watch the histogram and its 95% range form.
+  (function () {
+    var fig = document.getElementById('boot-widget'); if (!fig) return;
+    var D = JSON.parse(document.getElementById('boot-widget-data').textContent), vals = D.boot;
+    var svg = fig.querySelector('svg'), k = 0, timer = null;
+    var L = .855, H = .945, BINS = 45, X0 = 30, X1 = 670, Y = 210, T = 170, NS = 'http://www.w3.org/2000/svg';
+    var X = function (v) { return X0 + (v - L) / (H - L) * (X1 - X0); };
+    function el(name, attrs, txt) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (txt != null) e.textContent = txt; return e; }
+    function pct(sorted, q) { var i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
+    function render() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      svg.appendChild(el('line', { class: 'g', x1: X0, y1: Y, x2: X1, y2: Y }));
+      [.86, .88, .90, .92, .94].forEach(function (v) { svg.appendChild(el('text', { class: 't-dim', x: X(v), y: Y + 20, 'text-anchor': 'middle', 'font-size': 12 }, v.toFixed(2))); });
+      svg.appendChild(el('text', { class: 't-dim', x: (X0 + X1) / 2, y: Y + 42, 'text-anchor': 'middle', 'font-size': 12 }, 'AU-PRC of each resample'));
+      var h = new Array(BINS).fill(0);
+      for (var i = 0; i < k; i++) { var b = Math.floor((vals[i] - L) / (H - L) * BINS); if (b >= 0 && b < BINS) h[b]++; }
+      var top = Math.max(8, Math.max.apply(null, h)), bw = (X1 - X0) / BINS, lo = null, hi = null;
+      if (k >= 2) { var s = vals.slice(0, k).sort(function (a, b) { return a - b; }); lo = pct(s, .025); hi = pct(s, .975); }
+      for (var b2 = 0; b2 < BINS; b2++) {
+        if (!h[b2]) continue;
+        var mid = L + (b2 + .5) / BINS * (H - L), hh = h[b2] / top * T, inside = lo != null && mid >= lo && mid <= hi;
+        svg.appendChild(el('rect', { class: inside ? 'f-sm' : 'f-tie', x: X0 + b2 * bw + 1, y: Y - hh, width: bw - 2, height: hh, opacity: inside ? .9 : .5 }));
+      }
+      svg.appendChild(el('line', { class: 'zero', x1: X(D.ap), y1: 22, x2: X(D.ap), y2: Y }));
+      svg.appendChild(el('text', { class: 't', x: X(D.ap), y: 16, 'text-anchor': 'middle', 'font-size': 12 }, 'the run: ' + D.ap.toFixed(3)));
+      if (k) svg.appendChild(el('circle', { class: 'f-skill', cx: X(vals[k - 1]), cy: Y + 6, r: 5 }));
+      fig.querySelector('.bwid-k').textContent = k.toLocaleString('en');
+      fig.querySelector('.bwid-last').textContent = k ? vals[k - 1].toFixed(3) : '–';
+      fig.querySelector('.bwid-range').textContent = lo != null ? lo.toFixed(3) + ' – ' + hi.toFixed(3) : '–';
+    }
+    function draw(n) {
+      clearInterval(timer);
+      if (n === 0) { k = 0; render(); return; }
+      var target = Math.min(vals.length, k + n), step = Math.max(1, Math.round(n / 40));
+      if (n === 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { k = target; render(); return; }
+      timer = setInterval(function () { k = Math.min(target, k + step); render(); if (k >= target) clearInterval(timer); }, 30);
+    }
+    fig.querySelectorAll('[data-n]').forEach(function (b) { b.addEventListener('click', function () { draw(+b.getAttribute('data-n')); }); });
+    render();
+  })();
+</script>

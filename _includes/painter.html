@@ -1,0 +1,96 @@
+{%- comment -%}
+  Our own renderer for the picture-language examples, in place of the old JS Bin embeds.
+  Usage:  {% capture pl %} var painter = Besides(Wave(), Wave()); {% endcapture %}
+          {% include painter.html code=pl edit=true caption="..." %}
+  The code runs with `ctx` (the canvas) and `frame` (the whole 480 x 480 canvas) in scope. If it defines `painter`
+  and does not paint a frame itself, the renderer calls painter(frame). With edit=true the reader can change the code
+  and run it again; otherwise only the drawing is shown.
+{%- endcomment -%}
+<figure class="fig pl{% if include.edit %} pl-edit{% endif %}">
+<div class="pl-body">
+{%- if include.edit %}
+<div class="pl-code"><div class="pl-editor highlight"><pre class="pl-hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript for this picture; edit it and press Run">{{ include.code | strip | escape }}</textarea></div>
+<div class="pl-ctl"><button type="button" data-act="run">Run</button><button type="button" data-act="reset">Reset</button><button type="button" data-act="frames" aria-pressed="true">Frames</button><span class="pl-err" aria-live="polite"></span></div></div>
+{%- else %}
+<script type="text/plain" class="pl-src">{{ include.code | strip }}</script>
+{%- endif %}
+<div class="pl-out"><canvas width="480" height="480" role="img" aria-label="{{ include.caption | default: 'The picture this code draws' | escape }}"></canvas></div>
+</div>
+{%- if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}
+</figure>
+<script src="{{ site.baseurl }}/assets/js/picturelang.js?v={{ site.time | date: "%s" }}"></script>
+<script>
+  // Runs every picture-language figure on the page, once the library above has loaded. Safe to include many times.
+  (function () {
+    if (window.__plRunner) { window.__plRunner(); return; }
+    function v(name, dflt) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || dflt; }
+    function ink() { return v('--ink', '#111'); }
+    function paint(fig, code) {
+      var cv = fig.querySelector('canvas'), err = fig.querySelector('.pl-err');
+      var css = cv.clientWidth || 480, k = css / 480 * (window.devicePixelRatio || 1);
+      cv.width = cv.height = Math.round(480 * k);
+      var ctx = cv.getContext('2d'); ctx.pxScale = k;
+      ctx.strokeStyle = ink(); ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
+      // the Frames view: each copy's frame outlined, its origin corner marked, and the copy in its own colour
+      ctx.showFrames = fig.getAttribute('data-frames') === 'on'; ctx.leaf = 0;
+      ctx.frameColor = v('--grey', '#888'); ctx.markColor = v('--hand', '#c60');
+      ctx.palette = [v('--sx-n', '#36c'), v('--sx-k', '#c36'), v('--sx-s', '#296'), v('--sx-m', '#c80'), v('--sx-b', '#73c')];
+      var frame = new Frame(ctx, new Vector2(0, 0), new Vector2(480, 0), new Vector2(0, 480));
+      try {
+        var p = new Function('ctx', 'frame', code + '\n;return typeof painter === "function" ? painter : null;')(ctx, frame);
+        if (p && !/\(\s*frame\s*\)/.test(code)) p(frame);
+        if (err) err.textContent = '';
+      } catch (e) { if (err) err.textContent = e.message; }
+      return ctx.leaf;
+    }
+    // A small JavaScript highlighter, using the same colour classes as the post's code blocks.
+    var KW = /^(var|let|const|function|return|if|else|for|while|new|this|typeof|true|false|null|undefined)$/;
+    var TOKENS = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)|([{}()[\];,.=+\-*\/<>!&|?:])/g;
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function highlight(src) {
+      var out = '', last = 0, m;
+      TOKENS.lastIndex = 0;
+      while ((m = TOKENS.exec(src))) {
+        out += esc(src.slice(last, m.index)); last = TOKENS.lastIndex;
+        var cls = m[1] ? 'c1' : m[2] ? 's2' : m[3] ? 'mi' : m[5] ? 'p'
+          : KW.test(m[4]) ? 'k' : /^\s*\(/.test(src.slice(last)) || /^[A-Z]/.test(m[4]) ? 'nf' : '';
+        out += cls ? '<span class="' + cls + '">' + esc(m[0]) + '</span>' : esc(m[0]);
+      }
+      return out + esc(src.slice(last)) + '\n';
+    }
+    function source(fig) { var t = fig.querySelector('textarea'); return t ? t.value : fig.querySelector('.pl-src').textContent; }
+    function run() {
+      document.querySelectorAll('figure.pl:not([data-ready])').forEach(function (fig) {
+        fig.setAttribute('data-ready', '');
+        var t = fig.querySelector('textarea');
+        if (t) {
+          var orig = t.value, hl = fig.querySelector('.pl-hl'), hlc = hl.querySelector('code');
+          var fit = function () { hlc.innerHTML = highlight(t.value); t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; hl.scrollLeft = t.scrollLeft; };
+          fit(); t.addEventListener('input', fit);
+          t.addEventListener('scroll', function () { hl.scrollLeft = t.scrollLeft; hl.scrollTop = t.scrollTop; });
+          t.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); paint(fig, t.value); }
+            if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); t.setRangeText('    ', t.selectionStart, t.selectionEnd, 'end'); }
+          });
+          fig.querySelector('[data-act="run"]').addEventListener('click', function () { paint(fig, t.value); });
+          fig.querySelector('[data-act="reset"]').addEventListener('click', function () { t.value = orig; fit(); paint(fig, orig); });
+          fig.setAttribute('data-frames', 'on');
+          var fb = fig.querySelector('[data-act="frames"]');
+          fb.addEventListener('click', function () {
+            var on = fig.getAttribute('data-frames') !== 'on';
+            fig.setAttribute('data-frames', on ? 'on' : 'off'); fb.setAttribute('aria-pressed', on ? 'true' : 'false'); paint(fig, t.value);
+          });
+        }
+        // the Frames view starts on, unless the picture has so many copies that the outlines would bury it
+        if (paint(fig, source(fig)) > 16 && t) { fig.setAttribute('data-frames', 'off'); fig.querySelector('[data-act="frames"]').setAttribute('aria-pressed', 'false'); paint(fig, source(fig)); }
+      });
+    }
+    function repaintAll() { document.querySelectorAll('figure.pl[data-ready]').forEach(function (fig) { paint(fig, source(fig)); }); }
+    window.__plRunner = run;
+    // redraw in the new ink when the theme or the width changes
+    new MutationObserver(repaintAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', repaintAll);
+    var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(repaintAll, 150); });
+    run();
+  })();
+</script>

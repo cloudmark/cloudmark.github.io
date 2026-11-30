@@ -1,0 +1,91 @@
+<svg class="fig-svg" viewBox="0 0 700 330" role="img" aria-label="Mean test AU-PRC after one, two and three iterations, by model tier and method." xmlns="http://www.w3.org/2000/svg">
+<g class="lg" data-ser="ser-skill-none" tabindex="0" role="button" aria-pressed="false" aria-label="Show only Skill, reasoning none">
+<rect class="lg-hit" x="9.0" y="6.0" width="160.0" height="22" rx="6"/>
+<circle class="f-open s-skill mk ser-skill-none" cx="18.0" cy="18.0" r="5.2"/>
+<text class="t-dim" x="28.0" y="22.0" text-anchor="start" font-size="11.5">Skill · none</text>
+</g>
+<g class="lg" data-ser="ser-skill-high" tabindex="0" role="button" aria-pressed="false" aria-label="Show only Skill, reasoning high">
+<rect class="lg-hit" x="177.0" y="6.0" width="160.0" height="22" rx="6"/>
+<circle class="f-skill mk ser-skill-high" cx="186.0" cy="18.0" r="5.2"/>
+<text class="t-dim" x="196.0" y="22.0" text-anchor="start" font-size="11.5">Skill · high</text>
+</g>
+<g class="lg" data-ser="ser-sm-none" tabindex="0" role="button" aria-pressed="false" aria-label="Show only State machine, reasoning none">
+<rect class="lg-hit" x="345.0" y="6.0" width="160.0" height="22" rx="6"/>
+<rect class="f-open s-sm mk ser-sm-none" x="348.8" y="12.8" width="10.4" height="10.4"/>
+<text class="t-dim" x="364.0" y="22.0" text-anchor="start" font-size="11.5">State machine · none</text>
+</g>
+<g class="lg" data-ser="ser-sm-high" tabindex="0" role="button" aria-pressed="false" aria-label="Show only State machine, reasoning high">
+<rect class="lg-hit" x="513.0" y="6.0" width="160.0" height="22" rx="6"/>
+<rect class="f-sm mk ser-sm-high" x="516.8" y="12.8" width="10.4" height="10.4"/>
+<text class="t-dim" x="532.0" y="22.0" text-anchor="start" font-size="11.5">State machine · high</text>
+</g>
+<text class="t" x="185.0" y="56.0" text-anchor="middle" font-size="13" font-weight="700">Top-of-line models</text>
+<line class="g" x1="50" y1="264.7" x2="320" y2="264.7"/>
+<text class="t-dim" x="44.0" y="268.7" text-anchor="end" font-size="11">0.55</text>
+<line class="g" x1="50" y1="238.4" x2="320" y2="238.4"/>
+<text class="t-dim" x="44.0" y="242.4" text-anchor="end" font-size="11">0.60</text>
+<line class="g" x1="50" y1="212.1" x2="320" y2="212.1"/>
+<text class="t-dim" x="44.0" y="216.1" text-anchor="end" font-size="11">0.65</text>
+<line class="g" x1="50" y1="185.8" x2="320" y2="185.8"/>
+<text class="t-dim" x="44.0" y="189.8" text-anchor="end" font-size="11">0.70</text>
+<line class="g" x1="50" y1="159.5" x2="320" y2="159.5"/>
+<text class="t-dim" x="44.0" y="163.5" text-anchor="end" font-size="11">0.75</text>
+<line class="g" x1="50" y1="133.2" x2="320" y2="133.2"/>
+<text class="t-dim" x="44.0" y="137.2" text-anchor="end" font-size="11">0.80</text>
+<line class="g" x1="50" y1="106.8" x2="320" y2="106.8"/>
+<text class="t-dim" x="44.0" y="110.8" text-anchor="end" font-size="11">0.85</text>
+<line class="g" x1="50" y1="80.5" x2="320" y2="80.5"/>
+<text class="t-dim" x="44.0" y="84.5" text-anchor="end" font-size="11">0.90</text>
+<line class="sota" x1="50" y1="101.6" x2="320" y2="101.6"/>
+<text class="t-dim" x="70.0" y="288.0" text-anchor="middle" font-size="11">1</text>
+<text class="t-dim" x="185.0" y="288.0" text-anchor="middle" font-size="11">2</text>
+<text class="t-dim" x="300.0" y="288.0" text-anchor="middle" font-size="11">3</text>
+<text class="t-dim" x="185.0" y="306.0" text-anchor="middle" font-size="11.5">iterations</text>
+<polyline class="ln s-skill ser-skill-none dash" points="70.0,126.8 185.0,90.4 300.0,90.8"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="70.0" cy="126.8" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning none · after 1 iteration: mean test AU-PRC 0.812 (3 runs)" data-tip="Top-of-line · skill, reasoning none · after 1 iteration: mean test AU-PRC 0.812 (3 runs)"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="185.0" cy="90.4" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning none · after 2 iterations: mean test AU-PRC 0.881 (3 runs)" data-tip="Top-of-line · skill, reasoning none · after 2 iterations: mean test AU-PRC 0.881 (3 runs)"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="300.0" cy="90.8" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning none · after 3 iterations: mean test AU-PRC 0.880 (3 runs)" data-tip="Top-of-line · skill, reasoning none · after 3 iterations: mean test AU-PRC 0.880 (3 runs)"/>
+<polyline class="ln s-skill ser-skill-high" points="70.0,92.3 185.0,80.4 300.0,77.1"/>
+<circle class="f-skill mk ser-skill-high hit" cx="70.0" cy="92.3" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning high · after 1 iteration: mean test AU-PRC 0.878 (4 runs)" data-tip="Top-of-line · skill, reasoning high · after 1 iteration: mean test AU-PRC 0.878 (4 runs)"/>
+<circle class="f-skill mk ser-skill-high hit" cx="185.0" cy="80.4" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning high · after 2 iterations: mean test AU-PRC 0.900 (4 runs)" data-tip="Top-of-line · skill, reasoning high · after 2 iterations: mean test AU-PRC 0.900 (4 runs)"/>
+<circle class="f-skill mk ser-skill-high hit" cx="300.0" cy="77.1" r="4.4" tabindex="0" role="img" aria-label="Top-of-line · skill, reasoning high · after 3 iterations: mean test AU-PRC 0.906 (4 runs)" data-tip="Top-of-line · skill, reasoning high · after 3 iterations: mean test AU-PRC 0.906 (4 runs)"/>
+<polyline class="ln s-sm ser-sm-none dash" points="70.0,114.8 185.0,105.8 300.0,83.0"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="65.6" y="110.4" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning none · after 1 iteration: mean test AU-PRC 0.835 (4 runs)" data-tip="Top-of-line · state machine, reasoning none · after 1 iteration: mean test AU-PRC 0.835 (4 runs)"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="180.6" y="101.4" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning none · after 2 iterations: mean test AU-PRC 0.852 (4 runs)" data-tip="Top-of-line · state machine, reasoning none · after 2 iterations: mean test AU-PRC 0.852 (4 runs)"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="295.6" y="78.6" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning none · after 3 iterations: mean test AU-PRC 0.895 (4 runs)" data-tip="Top-of-line · state machine, reasoning none · after 3 iterations: mean test AU-PRC 0.895 (4 runs)"/>
+<polyline class="ln s-sm ser-sm-high" points="70.0,103.2 185.0,80.8 300.0,77.4"/>
+<rect class="f-sm mk ser-sm-high hit" x="65.6" y="98.8" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning high · after 1 iteration: mean test AU-PRC 0.857 (4 runs)" data-tip="Top-of-line · state machine, reasoning high · after 1 iteration: mean test AU-PRC 0.857 (4 runs)"/>
+<rect class="f-sm mk ser-sm-high hit" x="180.6" y="76.4" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning high · after 2 iterations: mean test AU-PRC 0.900 (4 runs)" data-tip="Top-of-line · state machine, reasoning high · after 2 iterations: mean test AU-PRC 0.900 (4 runs)"/>
+<rect class="f-sm mk ser-sm-high hit" x="295.6" y="73.0" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Top-of-line · state machine, reasoning high · after 3 iterations: mean test AU-PRC 0.906 (4 runs)" data-tip="Top-of-line · state machine, reasoning high · after 3 iterations: mean test AU-PRC 0.906 (4 runs)"/>
+<text class="t" x="515.0" y="56.0" text-anchor="middle" font-size="13" font-weight="700">Mid-range models</text>
+<line class="g" x1="380" y1="264.7" x2="650" y2="264.7"/>
+<line class="g" x1="380" y1="238.4" x2="650" y2="238.4"/>
+<line class="g" x1="380" y1="212.1" x2="650" y2="212.1"/>
+<line class="g" x1="380" y1="185.8" x2="650" y2="185.8"/>
+<line class="g" x1="380" y1="159.5" x2="650" y2="159.5"/>
+<line class="g" x1="380" y1="133.2" x2="650" y2="133.2"/>
+<line class="g" x1="380" y1="106.8" x2="650" y2="106.8"/>
+<line class="g" x1="380" y1="80.5" x2="650" y2="80.5"/>
+<line class="sota" x1="380" y1="101.6" x2="650" y2="101.6"/>
+<text class="t-dim" x="650.0" y="96.6" text-anchor="end" font-size="10">best hand-built model</text>
+<text class="t-dim" x="400.0" y="288.0" text-anchor="middle" font-size="11">1</text>
+<text class="t-dim" x="515.0" y="288.0" text-anchor="middle" font-size="11">2</text>
+<text class="t-dim" x="630.0" y="288.0" text-anchor="middle" font-size="11">3</text>
+<text class="t-dim" x="515.0" y="306.0" text-anchor="middle" font-size="11.5">iterations</text>
+<polyline class="ln s-skill ser-skill-none dash" points="400.0,229.8 515.0,161.4 630.0,149.7"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="400.0" cy="229.8" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning none · after 1 iteration: mean test AU-PRC 0.616 (5 runs)" data-tip="Mid-range · skill, reasoning none · after 1 iteration: mean test AU-PRC 0.616 (5 runs)"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="515.0" cy="161.4" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning none · after 2 iterations: mean test AU-PRC 0.746 (5 runs)" data-tip="Mid-range · skill, reasoning none · after 2 iterations: mean test AU-PRC 0.746 (5 runs)"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="630.0" cy="149.7" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning none · after 3 iterations: mean test AU-PRC 0.769 (5 runs)" data-tip="Mid-range · skill, reasoning none · after 3 iterations: mean test AU-PRC 0.769 (5 runs)"/>
+<polyline class="ln s-skill ser-skill-high" points="400.0,245.4 515.0,172.3 630.0,136.8"/>
+<circle class="f-skill mk ser-skill-high hit" cx="400.0" cy="245.4" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning high · after 1 iteration: mean test AU-PRC 0.587 (5 runs)" data-tip="Mid-range · skill, reasoning high · after 1 iteration: mean test AU-PRC 0.587 (5 runs)"/>
+<circle class="f-skill mk ser-skill-high hit" cx="515.0" cy="172.3" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning high · after 2 iterations: mean test AU-PRC 0.726 (5 runs)" data-tip="Mid-range · skill, reasoning high · after 2 iterations: mean test AU-PRC 0.726 (5 runs)"/>
+<circle class="f-skill mk ser-skill-high hit" cx="630.0" cy="136.8" r="4.4" tabindex="0" role="img" aria-label="Mid-range · skill, reasoning high · after 3 iterations: mean test AU-PRC 0.793 (5 runs)" data-tip="Mid-range · skill, reasoning high · after 3 iterations: mean test AU-PRC 0.793 (5 runs)"/>
+<polyline class="ln s-sm ser-sm-none dash" points="400.0,207.9 515.0,147.5 630.0,143.6"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="395.6" y="203.5" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning none · after 1 iteration: mean test AU-PRC 0.658 (5 runs)" data-tip="Mid-range · state machine, reasoning none · after 1 iteration: mean test AU-PRC 0.658 (5 runs)"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="510.6" y="143.1" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning none · after 2 iterations: mean test AU-PRC 0.773 (5 runs)" data-tip="Mid-range · state machine, reasoning none · after 2 iterations: mean test AU-PRC 0.773 (5 runs)"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="625.6" y="139.2" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning none · after 3 iterations: mean test AU-PRC 0.780 (5 runs)" data-tip="Mid-range · state machine, reasoning none · after 3 iterations: mean test AU-PRC 0.780 (5 runs)"/>
+<polyline class="ln s-sm ser-sm-high" points="400.0,170.8 515.0,122.2 630.0,122.4"/>
+<rect class="f-sm mk ser-sm-high hit" x="395.6" y="166.4" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning high · after 1 iteration: mean test AU-PRC 0.729 (5 runs)" data-tip="Mid-range · state machine, reasoning high · after 1 iteration: mean test AU-PRC 0.729 (5 runs)"/>
+<rect class="f-sm mk ser-sm-high hit" x="510.6" y="117.8" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning high · after 2 iterations: mean test AU-PRC 0.821 (5 runs)" data-tip="Mid-range · state machine, reasoning high · after 2 iterations: mean test AU-PRC 0.821 (5 runs)"/>
+<rect class="f-sm mk ser-sm-high hit" x="625.6" y="118.0" width="8.8" height="8.8" tabindex="0" role="img" aria-label="Mid-range · state machine, reasoning high · after 3 iterations: mean test AU-PRC 0.820 (5 runs)" data-tip="Mid-range · state machine, reasoning high · after 3 iterations: mean test AU-PRC 0.820 (5 runs)"/>
+</svg>

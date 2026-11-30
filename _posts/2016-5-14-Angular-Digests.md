@@ -3,13 +3,15 @@ layout: post
 title: Controlling Digests in AngularJS
 image: /images/angular/angular.png
 theme: web
-summary: "Finding and fixing AngularJS digest bottlenecks in a big ng-repeat."
+summary: "Why a big ng-repeat slows AngularJS down, traced through the digest cycle with Batarang. limitTo, infinite scroll and a timed variant of my own render long lists in small batches instead of all at once."
+cover: /images/covers/2016-5-14-angular-digests.jpg
+cover_alt: "Illustration: A crowded looping conveyor of identical cards whirling round and round like a carousel, with a small figure holding a giant stopwatch pulling a lever to slow it down."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/angular/angular.png"/> AngularJS is a great framework to consider when developing Single Page Applications however, as the displayed datasets grow in size, the application response times deteriorate quickly. In this post I will go through a number of techniques which can be used to tackle these performance problems and I will suggest a new technique to solve this problem.  So let's get started.     
  
 
-# Angular Digest 
+## Angular Digest 
 To understand the performance bottlenecks of AngularJS let's create a simple application which renders a dataset using the `ng-repeat` directive.  _Note that we will use  `{(` and `)}` as start and end interpolation symbols due to some problems on Jekyll._:
   
   
@@ -109,7 +111,7 @@ Now let's click on _Force Scope Refresh_ and see what happens.
 As you can see AngularJS executes 10 digests to determine whether any value of `firstListStudent.index` in the `optimisedController.students` has changed and another 10 digests to determine whether any value of `secondListStudent.index` in the `simpleController.students` has changed.  AngularJS is trying to be smart and determine what has changed within the application however this process creates performance bottlenecks as the number of elements in the dataset increases. 
 
 
-# Alleviating Problems with Large Datasets
+## Alleviating Problems with Large Datasets
 Now that we have understood what the problem is, let's look at what we can do to alleviate this performance bottleneck:
 
 - **Use bind once**:  bind once (`::`) will remove the watched expression from the watchers list after an initial change.  Let's implement this technique on the `optimisedController.students` dataset by changing the HTML as follows and visualise the number of watchers.  
@@ -163,11 +165,11 @@ The initial page load will result in 15 (5 * 3) watchers for `firstListStudent` 
 
 In a way the `limitTo` directive has been influential in the creation of techniques which optimise the digest lifecycle.  Using the `limitTo` directive we can directly control the timings of the digest cycle - if we load the whole list at once we would have a single digest cycle which takes a long time whereas loading a smaller number of elements in batches (by varying the `limitTo` parameter) results in a larger number of independent digest cycles taking a relatively smaller time.  
 
-# LimitTo Variants
+## LimitTo Variants
 Limiting the number of displayed items on the screen is a great way to improve performance however it is not a great experience for the end user. Ideally, when a user reaches the end of the list we provide a way how to load more items from the source dataset.  There are various ways how we can achieve the loading of more data. I categorised these techniques into two main categories; **Manual Intervention** and **Automatic**.   
 
 
-## Manual Intervention
+### Manual Intervention
 This category encompasses all techniques which require some form of user interaction to signal that more items are desired.  
 
 - **`limitTo` with `ngClick` callback**: 
@@ -251,7 +253,7 @@ Notice that by using `localizedClick`, we localise the digest cycle to just the 
 <img class="step"  src="{{ site.baseurl }}/images/angular/digest8.png"/>
 
 
-## Automatic
+### Automatic
 The previous two techniques are ones which require manual intervention from users.  It would be great if an application could detect when elements should be loaded.  There are two techniques in this category which achieve this result: 
 
 - **`limitTo` with scroll callback**:
@@ -303,5 +305,5 @@ The HTML in our case is as follows:
 ```
 
 
-# Conclusion
+## Conclusion
 In this blog entry I have described why AngularJS slows down as the number of elements grow in size and I have gone through a couple of solutions to mitigate this problem.  Hope to see you all next time! Stay safe! Keep hacking!  

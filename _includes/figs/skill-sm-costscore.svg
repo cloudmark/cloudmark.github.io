@@ -1,0 +1,88 @@
+<svg class="fig-svg" viewBox="0 0 700 386" role="img" aria-label="Scatter: the cost of every run against its test AU-PRC, on a log cost axis." xmlns="http://www.w3.org/2000/svg">
+<g class="lg" data-ser="ser-skill-none" tabindex="0" role="button" aria-pressed="false" aria-label="Show only Skill, reasoning none">
+<rect class="lg-hit" x="1.0" y="2.0" width="160.0" height="22" rx="6"/>
+<circle class="f-open s-skill mk ser-skill-none" cx="10.0" cy="14.0" r="5.2"/>
+<text class="t-dim" x="20.0" y="18.0" text-anchor="start" font-size="11.5">Skill · none</text>
+</g>
+<g class="lg" data-ser="ser-skill-high" tabindex="0" role="button" aria-pressed="false" aria-label="Show only Skill, reasoning high">
+<rect class="lg-hit" x="169.0" y="2.0" width="160.0" height="22" rx="6"/>
+<circle class="f-skill mk ser-skill-high" cx="178.0" cy="14.0" r="5.2"/>
+<text class="t-dim" x="188.0" y="18.0" text-anchor="start" font-size="11.5">Skill · high</text>
+</g>
+<g class="lg" data-ser="ser-sm-none" tabindex="0" role="button" aria-pressed="false" aria-label="Show only State machine, reasoning none">
+<rect class="lg-hit" x="337.0" y="2.0" width="160.0" height="22" rx="6"/>
+<rect class="f-open s-sm mk ser-sm-none" x="340.8" y="8.8" width="10.4" height="10.4"/>
+<text class="t-dim" x="356.0" y="18.0" text-anchor="start" font-size="11.5">State machine · none</text>
+</g>
+<g class="lg" data-ser="ser-sm-high" tabindex="0" role="button" aria-pressed="false" aria-label="Show only State machine, reasoning high">
+<rect class="lg-hit" x="505.0" y="2.0" width="160.0" height="22" rx="6"/>
+<rect class="f-sm mk ser-sm-high" x="508.8" y="8.8" width="10.4" height="10.4"/>
+<text class="t-dim" x="524.0" y="18.0" text-anchor="start" font-size="11.5">State machine · high</text>
+</g>
+<line class="g" x1="108.4" y1="50" x2="108.4" y2="330"/>
+<text class="t-dim" x="108.4" y="346.0" text-anchor="middle" font-size="11">0.05</text>
+<line class="g" x1="160.5" y1="50" x2="160.5" y2="330"/>
+<text class="t-dim" x="160.5" y="346.0" text-anchor="middle" font-size="11">0.1</text>
+<line class="g" x1="281.6" y1="50" x2="281.6" y2="330"/>
+<text class="t-dim" x="281.6" y="346.0" text-anchor="middle" font-size="11">0.5</text>
+<line class="g" x1="333.7" y1="50" x2="333.7" y2="330"/>
+<text class="t-dim" x="333.7" y="346.0" text-anchor="middle" font-size="11">1</text>
+<line class="g" x1="454.7" y1="50" x2="454.7" y2="330"/>
+<text class="t-dim" x="454.7" y="346.0" text-anchor="middle" font-size="11">5</text>
+<line class="g" x1="506.8" y1="50" x2="506.8" y2="330"/>
+<text class="t-dim" x="506.8" y="346.0" text-anchor="middle" font-size="11">10</text>
+<line class="g" x1="627.9" y1="50" x2="627.9" y2="330"/>
+<text class="t-dim" x="627.9" y="346.0" text-anchor="middle" font-size="11">50</text>
+<line class="g" x1="70" y1="320.7" x2="680" y2="320.7"/>
+<text class="t-dim" x="62.0" y="324.7" text-anchor="end" font-size="11">0.65</text>
+<line class="g" x1="70" y1="274.0" x2="680" y2="274.0"/>
+<text class="t-dim" x="62.0" y="278.0" text-anchor="end" font-size="11">0.70</text>
+<line class="g" x1="70" y1="227.3" x2="680" y2="227.3"/>
+<text class="t-dim" x="62.0" y="231.3" text-anchor="end" font-size="11">0.75</text>
+<line class="g" x1="70" y1="180.7" x2="680" y2="180.7"/>
+<text class="t-dim" x="62.0" y="184.7" text-anchor="end" font-size="11">0.80</text>
+<line class="g" x1="70" y1="134.0" x2="680" y2="134.0"/>
+<text class="t-dim" x="62.0" y="138.0" text-anchor="end" font-size="11">0.85</text>
+<line class="g" x1="70" y1="87.3" x2="680" y2="87.3"/>
+<text class="t-dim" x="62.0" y="91.3" text-anchor="end" font-size="11">0.90</text>
+<line class="sota" x1="70" y1="124.7" x2="680" y2="124.7"/>
+<text class="t-dim" x="680.0" y="118.7" text-anchor="end" font-size="10">best hand-built model</text>
+<text class="t-dim" x="375.0" y="366.0" text-anchor="middle" font-size="11.5">cost of the run, USD (log scale)</text>
+<text transform="rotate(-90 14 190.0)" class="t-dim" x="14.0" y="190.0" text-anchor="middle" font-size="11.5">test AU-PRC</text>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="367.6" cy="84.6" r="5.0" tabindex="0" role="img" aria-label="Opus 5.5 · skill, reasoning none · test AU-PRC 0.903 · USD 1.57 · 4 min · 23 model calls" data-tip="Opus 5.5 · skill, reasoning none · test AU-PRC 0.903 · USD 1.57 · 4 min · 23 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="507.9" cy="78.0" r="5.0" tabindex="0" role="img" aria-label="Opus 5.5 · skill, reasoning high · test AU-PRC 0.910 · USD 10.14 · 59 min · 63 model calls" data-tip="Opus 5.5 · skill, reasoning high · test AU-PRC 0.910 · USD 10.14 · 59 min · 63 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="421.6" y="83.6" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Opus 5.5 · state machine, reasoning none · test AU-PRC 0.899 · USD 3.44 · 14 min · 70 model calls" data-tip="Opus 5.5 · state machine, reasoning none · test AU-PRC 0.899 · USD 3.44 · 14 min · 70 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="538.0" y="76.0" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Opus 5.5 · state machine, reasoning high · test AU-PRC 0.907 · USD 16.17 · 105 min · 159 model calls" data-tip="Opus 5.5 · state machine, reasoning high · test AU-PRC 0.907 · USD 16.17 · 105 min · 159 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="487.4" cy="92.5" r="5.0" tabindex="0" role="img" aria-label="Fable 5.2 · skill, reasoning none · test AU-PRC 0.894 · USD 7.72 · 32 min · 32 model calls" data-tip="Fable 5.2 · skill, reasoning none · test AU-PRC 0.894 · USD 7.72 · 32 min · 32 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="553.2" cy="81.5" r="5.0" tabindex="0" role="img" aria-label="Fable 5.2 · skill, reasoning high · test AU-PRC 0.906 · USD 18.52 · 34 min · 46 model calls" data-tip="Fable 5.2 · skill, reasoning high · test AU-PRC 0.906 · USD 18.52 · 34 min · 46 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="533.4" y="71.0" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Fable 5.2 · state machine, reasoning none · test AU-PRC 0.912 · USD 15.22 · 109 min · 84 model calls" data-tip="Fable 5.2 · state machine, reasoning none · test AU-PRC 0.912 · USD 15.22 · 109 min · 84 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="649.5" y="80.3" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Fable 5.2 · state machine, reasoning high · test AU-PRC 0.902 · USD 71.21 · 175 min · 214 model calls" data-tip="Fable 5.2 · state machine, reasoning high · test AU-PRC 0.902 · USD 71.21 · 175 min · 214 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="262.9" cy="100.1" r="5.0" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · skill, reasoning none · test AU-PRC 0.886 · USD 0.39 · 18 min · 51 model calls" data-tip="Gemini 4 Hydrogen · skill, reasoning none · test AU-PRC 0.886 · USD 0.39 · 18 min · 51 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="370.4" cy="81.3" r="5.0" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · skill, reasoning high · test AU-PRC 0.906 · USD 1.63 · 22 min · 87 model calls" data-tip="Gemini 4 Hydrogen · skill, reasoning high · test AU-PRC 0.906 · USD 1.63 · 22 min · 87 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="305.0" y="100.7" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · state machine, reasoning none · test AU-PRC 0.880 · USD 0.73 · 10 min · 94 model calls" data-tip="Gemini 4 Hydrogen · state machine, reasoning none · test AU-PRC 0.880 · USD 0.73 · 10 min · 94 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="448.8" y="76.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Gemini 4 Hydrogen · state machine, reasoning high · test AU-PRC 0.906 · USD 4.94 · 62 min · 245 model calls" data-tip="Gemini 4 Hydrogen · state machine, reasoning high · test AU-PRC 0.906 · USD 4.94 · 62 min · 245 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="229.4" cy="139.5" r="5.0" tabindex="0" role="img" aria-label="GPT-6.2 Astra · skill, reasoning none · test AU-PRC 0.844 · USD 0.25 · 1 min · 12 model calls" data-tip="GPT-6.2 Astra · skill, reasoning none · test AU-PRC 0.844 · USD 0.25 · 1 min · 12 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="304.7" cy="84.5" r="5.0" tabindex="0" role="img" aria-label="GPT-6.2 Astra · skill, reasoning high · test AU-PRC 0.903 · USD 0.68 · 6 min · 21 model calls" data-tip="GPT-6.2 Astra · skill, reasoning high · test AU-PRC 0.903 · USD 0.68 · 6 min · 21 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="367.7" y="91.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="GPT-6.2 Astra · state machine, reasoning none · test AU-PRC 0.890 · USD 1.68 · 7 min · 58 model calls" data-tip="GPT-6.2 Astra · state machine, reasoning none · test AU-PRC 0.890 · USD 1.68 · 7 min · 58 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="427.9" y="74.2" width="10.0" height="10.0" tabindex="0" role="img" aria-label="GPT-6.2 Astra · state machine, reasoning high · test AU-PRC 0.909 · USD 3.74 · 17 min · 117 model calls" data-tip="GPT-6.2 Astra · state machine, reasoning high · test AU-PRC 0.909 · USD 3.74 · 17 min · 117 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="342.9" cy="115.9" r="5.0" tabindex="0" role="img" aria-label="Sonnet 5.5 · skill, reasoning none · test AU-PRC 0.869 · USD 1.13 · 9 min · 37 model calls" data-tip="Sonnet 5.5 · skill, reasoning none · test AU-PRC 0.869 · USD 1.13 · 9 min · 37 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="326.6" cy="117.1" r="5.0" tabindex="0" role="img" aria-label="Sonnet 5.5 · skill, reasoning high · test AU-PRC 0.868 · USD 0.91 · 5 min · 24 model calls" data-tip="Sonnet 5.5 · skill, reasoning high · test AU-PRC 0.868 · USD 0.91 · 5 min · 24 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="332.4" y="109.2" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Sonnet 5.5 · state machine, reasoning none · test AU-PRC 0.871 · USD 1.05 · 15 min · 52 model calls" data-tip="Sonnet 5.5 · state machine, reasoning none · test AU-PRC 0.871 · USD 1.05 · 15 min · 52 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="417.8" y="79.4" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Sonnet 5.5 · state machine, reasoning high · test AU-PRC 0.903 · USD 3.27 · 17 min · 82 model calls" data-tip="Sonnet 5.5 · state machine, reasoning high · test AU-PRC 0.903 · USD 3.27 · 17 min · 82 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="108.4" cy="244.2" r="5.0" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · skill, reasoning none · test AU-PRC 0.732 · USD 0.05 · 30 min · 78 model calls" data-tip="DeepSeek V4.1 Flash · skill, reasoning none · test AU-PRC 0.732 · USD 0.05 · 30 min · 78 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="143.8" cy="127.9" r="5.0" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · skill, reasoning high · test AU-PRC 0.857 · USD 0.08 · 14 min · 85 model calls" data-tip="DeepSeek V4.1 Flash · skill, reasoning high · test AU-PRC 0.857 · USD 0.08 · 14 min · 85 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="238.2" y="100.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · state machine, reasoning none · test AU-PRC 0.880 · USD 0.30 · 148 min · 352 model calls" data-tip="DeepSeek V4.1 Flash · state machine, reasoning none · test AU-PRC 0.880 · USD 0.30 · 148 min · 352 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="247.6" y="76.2" width="10.0" height="10.0" tabindex="0" role="img" aria-label="DeepSeek V4.1 Flash · state machine, reasoning high · test AU-PRC 0.907 · USD 0.34 · 80 min · 250 model calls" data-tip="DeepSeek V4.1 Flash · state machine, reasoning high · test AU-PRC 0.907 · USD 0.34 · 80 min · 250 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="273.6" cy="198.9" r="5.0" tabindex="0" role="img" aria-label="Qwen 3.5 · skill, reasoning none · test AU-PRC 0.780 · USD 0.45 · 4 min · 74 model calls" data-tip="Qwen 3.5 · skill, reasoning none · test AU-PRC 0.780 · USD 0.45 · 4 min · 74 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="240.6" cy="168.3" r="5.0" tabindex="0" role="img" aria-label="Qwen 3.5 · skill, reasoning high · test AU-PRC 0.813 · USD 0.29 · 7 min · 41 model calls" data-tip="Qwen 3.5 · skill, reasoning high · test AU-PRC 0.813 · USD 0.29 · 7 min · 41 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="408.5" y="261.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Qwen 3.5 · state machine, reasoning none · test AU-PRC 0.708 · USD 2.89 · 36 min · 399 model calls" data-tip="Qwen 3.5 · state machine, reasoning none · test AU-PRC 0.708 · USD 2.89 · 36 min · 399 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="389.7" y="150.7" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Qwen 3.5 · state machine, reasoning high · test AU-PRC 0.827 · USD 2.25 · 24 min · 264 model calls" data-tip="Qwen 3.5 · state machine, reasoning high · test AU-PRC 0.827 · USD 2.25 · 24 min · 264 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="351.7" cy="292.7" r="5.0" tabindex="0" role="img" aria-label="Haiku 4.5 · skill, reasoning none · test AU-PRC 0.680 · USD 1.27 · 5 min · 58 model calls" data-tip="Haiku 4.5 · skill, reasoning none · test AU-PRC 0.680 · USD 1.27 · 5 min · 58 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="379.1" cy="298.4" r="5.0" tabindex="0" role="img" aria-label="Haiku 4.5 · skill, reasoning high · test AU-PRC 0.674 · USD 1.83 · 5 min · 78 model calls" data-tip="Haiku 4.5 · skill, reasoning high · test AU-PRC 0.674 · USD 1.83 · 5 min · 78 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="432.6" y="198.8" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Haiku 4.5 · state machine, reasoning none · test AU-PRC 0.775 · USD 3.98 · 20 min · 258 model calls" data-tip="Haiku 4.5 · state machine, reasoning none · test AU-PRC 0.775 · USD 3.98 · 20 min · 258 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="468.8" y="232.3" width="10.0" height="10.0" tabindex="0" role="img" aria-label="Haiku 4.5 · state machine, reasoning high · test AU-PRC 0.739 · USD 6.44 · 25 min · 306 model calls" data-tip="Haiku 4.5 · state machine, reasoning high · test AU-PRC 0.739 · USD 6.44 · 25 min · 306 model calls"/>
+<rect class="f-open s-sm mk ser-sm-none hit" x="359.2" y="300.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="GPT-4.1 · state machine, reasoning none · test AU-PRC 0.666 · USD 1.50 · 57 min · 271 model calls" data-tip="GPT-4.1 · state machine, reasoning none · test AU-PRC 0.666 · USD 1.50 · 57 min · 271 model calls"/>
+<rect class="f-sm mk ser-sm-high hit" x="384.5" y="244.5" width="10.0" height="10.0" tabindex="0" role="img" aria-label="GPT-4.1 · state machine, reasoning high · test AU-PRC 0.726 · USD 2.10 · 102 min · 315 model calls" data-tip="GPT-4.1 · state machine, reasoning high · test AU-PRC 0.726 · USD 2.10 · 102 min · 315 model calls"/>
+<circle class="f-open s-skill mk ser-skill-none hit" cx="467.4" cy="198.4" r="5.0" tabindex="0" role="img" aria-label="GPT-4.1 · skill, reasoning none · test AU-PRC 0.781 · USD 5.92 · 5 min · 43 model calls" data-tip="GPT-4.1 · skill, reasoning none · test AU-PRC 0.781 · USD 5.92 · 5 min · 43 model calls"/>
+<circle class="f-skill mk ser-skill-high hit" cx="250.3" cy="223.9" r="5.0" tabindex="0" role="img" aria-label="GPT-4.1 · skill, reasoning high · test AU-PRC 0.754 · USD 0.33 · 2 min · 37 model calls" data-tip="GPT-4.1 · skill, reasoning high · test AU-PRC 0.754 · USD 0.33 · 2 min · 37 model calls"/>
+</svg>

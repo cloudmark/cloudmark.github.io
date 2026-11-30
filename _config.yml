@@ -2,10 +2,14 @@
 # This file contains configuration flags to customize your site
 #
 
-# Name of your site (displayed in the header)
+# The brand: the wordmark in the header and the name in page titles.
+brand: cloudmark
+
+# The editor (author credit, the © line, About)
 name: Mark Galea
 
-title: Mark Galea
+# The publication's title: RSS feed name.
+title: cloudmark
 
 # Short bio or description (displayed in the header)
 description: stay safe, keep hacking! - cloudmark
@@ -42,9 +46,6 @@ footer-links:
   buymeacoffee: cloudmark
 
 
-# Enter your Disqus shortname (not your username) to enable commenting on posts
-# You can find your shortname on the Settings page of your Disqus account
-disqus: cloudmarkblog
 
 mastodon:
   - username: cloudmark
@@ -55,7 +56,7 @@ google_analytics: UA-71904659-1
 
 # Your website URL (e.g. http://barryclark.github.io or http://www.barryclark.co)
 # Used for Sitemap.xml and your RSS feed
-url: http://cloudmark.github.io
+url: https://cloudmark.github.io
 
 # If you're hosting your site at a Project repository on GitHub pages
 # (http://yourusername.github.io/repository-name)
@@ -108,3 +109,6 @@ exclude:
     - PRODUCT.md
     - DESIGN.md
     - scripts
+    - _site-drafts
+    - _site
+    - docs

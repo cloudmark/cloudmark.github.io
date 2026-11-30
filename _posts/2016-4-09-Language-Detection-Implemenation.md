@@ -4,12 +4,14 @@ title: Language Detection using N-Grams - Part II
 tags: [language-detection]
 image: /images/language/language-impl.png
 theme: ml
-summary: "Building language profiles from real text, and scoring sentences against them."
+summary: "A working n-gram language detector in Node, trained on the Universal Declaration of Human Rights in several languages. It scores a sentence against each language profile and can tell English from Maltese."
+cover: /images/covers/2016-4-09-language-detection-implemenation.jpg
+cover_alt: "Illustration: Small figures pouring beads from piles of open books into tall stacks of patterned jars, then another figure weighing a single bead necklace on a giant balance scale against the jars."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/language/language-impl.png"/> In our previous post we have described the general process of training an N-Gram language detector.  If you have not yet read the post describing the general technique I suggest that you have a look at [that]({{ site.baseurl }}/Language-Detection/) first.  In this post we will go through the implementation details and creation of a simple language detector using Node.  To keep this post concise I will set the language detection parameters - _top n-grams to select_ and _n-gram length_ - manually.  In a future post I will show you how to optimise the selection of these parameters by splitting the dataset into three parts; _training_, _validation_ and _test_.   
 
-# Language Profiles
+## Language Profiles
 One of the most important parts of an N-Gram language detector is the creation of language profiles. For this we need some sample text in each language we want to detect.  There are many datasets out there which can be used for this purpose, but for this post we will use the Universal Declaration of Human Rights Database since i) it has been translated into over 460 different languages and dialects and ii) it's free.
 
 One question you might have is whether the source dataset choice affects the quality of our detector.  If you remember well from the previous post, the N-Gram distribution for the top 300 or so N-Grams are always highly correlated to the language.  It is only when we start making use of more N-Grams that our source document choice will become important since it will start skewing the NGram distribution and make it topical. 
@@ -145,7 +147,7 @@ glob("subset/*.txt", function (er, files) {
 });
 ```
 
-# Detection
+## Detection
 Now that we have created our language profiles, how can we use these profiles to detect the language of a text fragment? 
 
 What we need to do is to use the `generateProfile` function to create a _document profile_ and use this _document profile_ to calculate a simple rank-order statistic which we will call the "out of place" measure. 
@@ -225,7 +227,7 @@ function sortScores(scores){
 console.log(JSON.stringify(sortedScores));
 ```
 
-# Source Code
+## Source Code
 If you are having trouble with the implementation I have uploaded the complete source code on [Github](https://github.com/cloudmark/language-detector-node).  Once you cloned the repository run `npm install` and create the language profiles by executing: 
 
 ```
@@ -252,7 +254,7 @@ npm run detect "X'inhu t-temp illum?"
 ```
 <img class="step"  src="{{ site.baseurl }}/images/language/maltese.png"/>
 
-# Conclusion
+## Conclusion
 In this post we have implemented an NGram language detector using Node. Hope you guys had fun reading this post! Stay safe and keep hacking!
 
 

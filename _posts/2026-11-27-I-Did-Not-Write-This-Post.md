@@ -4,7 +4,9 @@ title: "I Didn't Write This Post"
 date: 2026-11-27 08:10:00 +0100
 tags: [fine-tuning]
 theme: ml
-summary: "Can a chat model write in my voice if it reads my old posts first? It can. A detector is not fooled."
+summary: "Give a chat model 22 of my old posts and it rewrites plain text close to my voice, for cents. A detector still calls it all AI, and the unchanged words show why."
+cover: /images/covers/2026-11-27-i-did-not-write-this-post.jpg
+cover_alt: "Illustration: A person relaxing in an armchair while a paper cut-out double of them types on a typewriter that is fed by stacks of their old letters."
 ---
 
 <style>

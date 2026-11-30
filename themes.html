@@ -1,0 +1,40 @@
+---
+layout: default
+title: Themes
+permalink: /themes/
+---
+{%- comment -%}
+  Every theme on one page, after Increment's Topics: the theme's name and intro on the left, its latest three posts
+  on the right, a hairline between themes. "See all" goes to the theme's issue on the front page.
+{%- endcomment -%}
+<div class="wide topics">
+  <h1 class="caps-xl">Themes</h1>
+  <ol class="topic-rows">
+    {%- for theme in site.data.themes -%}
+    {%- assign posts = site.posts | where: "theme", theme.key -%}
+    {%- if posts.size > 0 -%}
+    {%- assign no = forloop.index | prepend: '0' | slice: -2, 2 %}
+    <li class="topic" style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}">
+      <header>
+        <a class="tag" href="{{ site.baseurl }}/themes/{{ theme.key }}/"><span>{{ no }}</span><span>{{ posts.size }} post{% if posts.size > 1 %}s{% endif %}</span></a>
+        <h2><a href="{{ site.baseurl }}/themes/{{ theme.key }}/">{{ theme.name }}</a></h2>
+        <p>{{ theme.blurb }}</p>
+        <a class="caps more" href="{{ site.baseurl }}/themes/{{ theme.key }}/">See all {% include arrow.html %}</a>
+      </header>
+      <div class="latest-three">
+        <p class="caps-s">Latest posts</p>
+        <ul>
+          {%- for p in posts limit: 3 %}{% include series-part.html post=p %}
+          <li>
+            <time class="caps-s" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%-d %B %Y" }}</time>
+            <h3><a href="{{ site.baseurl }}{{ p.url }}">{{ p.title }}</a></h3>
+            <p>{% if part %}<span class="part">Part {{ part }} of {{ part_of }}</span> {% endif %}{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | truncatewords: 22 }}{% endif %}</p>
+          </li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </li>
+    {%- endif -%}
+    {%- endfor %}
+  </ol>
+</div>

@@ -1,0 +1,34 @@
+---
+layout: default
+title: Archive
+permalink: /archive/
+---
+{%- comment -%}
+  The timeline: every post, newest first, grouped by year. Each row is the date, the title, its theme tag and,
+  for a series, its part. The front page and /themes/ group by theme; this is the one view by date.
+{%- endcomment -%}
+<div class="wide archive">
+  <h1 class="caps-xl">Archive</h1>
+  {%- assign by_year = site.posts | group_by_exp: "p", "p.date | date: '%Y'" -%}
+  {%- for year in by_year %}
+  <section class="year" aria-labelledby="y-{{ year.name }}">
+    <h2 id="y-{{ year.name }}">{{ year.name }}</h2>
+    <ol>
+      {%- for p in year.items -%}
+      {%- include series-part.html post=p -%}
+      {%- assign pt = nil -%}{%- assign pno = nil -%}
+      {%- for t in site.data.themes -%}{%- if t.key == p.theme -%}{%- assign pt = t -%}{%- assign pno = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- endif -%}{%- endfor %}
+      <li{% if pt %} style="--tint:{{ pt.tint }};--c:{{ pt.color }};--ct:{{ pt.text }}"{% endif %}>
+        <time class="caps" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%-d %b" }}{% if p.published == false %}<span class="draft">Draft</span>{% endif %}</time>
+        <a class="thumb" href="{{ site.baseurl }}{{ p.url }}" tabindex="-1" aria-hidden="true">{% if p.cover %}<img src="{{ site.baseurl }}{{ p.cover }}" alt="" loading="lazy">{% endif %}</a>
+        <div>
+          <h3><a href="{{ site.baseurl }}{{ p.url }}">{{ p.title }}</a></h3>
+          <p>{% if part %}<span class="part">Part {{ part }} of {{ part_of }}</span> {% endif %}{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | truncatewords: 22 }}{% endif %}</p>
+        </div>
+        {% if pt %}<a class="tag" href="{{ site.baseurl }}/themes/{{ pt.key }}/"><span>{{ pno }}</span><span>{{ pt.name }}</span></a>{% endif %}
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
+</div>

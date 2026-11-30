@@ -1,0 +1,163 @@
+<figure class="fig bio" id="mirna-steps">
+<div class="bio-stage">
+<svg class="fig-svg bio-svg" viewBox="0 0 700 290" role="img" aria-label="How a microRNA turns a gene down, step by step">
+<defs>
+  <marker id="bio-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--grey)"/></marker>
+  <g id="bio-prot"><circle cx="0" cy="0" r="5"/><circle cx="9" cy="-3" r="5"/><circle cx="17" cy="2" r="5"/><circle cx="25" cy="-2" r="5"/></g>
+</defs>
+
+<!-- 1. The recipe is copied -->
+<g class="sc" data-i="0">
+  <ellipse cx="175" cy="150" rx="150" ry="105" style="fill:var(--wash);stroke:var(--line)"/>
+  <text x="175" y="66" text-anchor="middle" class="t-dim" font-size="13">the nucleus, where the recipe book is kept</text>
+  <rect x="135" y="128" width="90" height="44" rx="6" style="fill:var(--hi);opacity:.45"/>
+  <path d="M50 138 C 90 128, 130 148, 170 138 S 250 128, 300 138" style="fill:none;stroke:var(--grey);stroke-width:3"/>
+  <path d="M50 162 C 90 152, 130 172, 170 162 S 250 152, 300 162" style="fill:none;stroke:var(--grey);stroke-width:3"/>
+  <g style="stroke:var(--grey);stroke-width:1.5;opacity:.7"><line x1="62" y1="136" x2="62" y2="160"/><line x1="80" y1="134" x2="80" y2="158"/><line x1="98" y1="136" x2="98" y2="160"/><line x1="116" y1="140" x2="116" y2="164"/><line x1="134" y1="142" x2="134" y2="166"/><line x1="152" y1="140" x2="152" y2="164"/><line x1="170" y1="138" x2="170" y2="162"/><line x1="188" y1="135" x2="188" y2="159"/><line x1="206" y1="133" x2="206" y2="157"/><line x1="224" y1="134" x2="224" y2="158"/><line x1="242" y1="137" x2="242" y2="161"/><line x1="260" y1="139" x2="260" y2="163"/><line x1="278" y1="139" x2="278" y2="163"/></g>
+  <text x="180" y="200" text-anchor="middle" class="t" font-size="14" font-weight="600">DNA: the recipe book</text>
+  <text x="180" y="219" text-anchor="middle" class="t-dim" font-size="12.5">one gene, one recipe, highlighted</text>
+  <path class="grow" d="M235 150 C 300 150, 330 120, 420 120" marker-end="url(#bio-arr)" style="fill:none;stroke:var(--grey);stroke-width:2"/>
+  <line class="grow d1" x1="430" y1="120" x2="660" y2="120" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+  <text class="fade d1 t" x="545" y="100" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink)">messenger RNA</text>
+  <text class="fade d1" x="545" y="146" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">a working copy of that one recipe,</text>
+  <text class="fade d1" x="545" y="163" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">sent out into the cell</text>
+</g>
+
+<!-- 2. The copy is read -->
+<g class="sc" data-i="1">
+  <line x1="50" y1="190" x2="650" y2="190" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+  <text x="50" y="218" class="t-dim" font-size="12.5">messenger RNA</text>
+  <g class="slide">
+    <ellipse cx="250" cy="168" rx="40" ry="24" style="fill:var(--grey);opacity:.55"/>
+    <ellipse cx="250" cy="200" rx="30" ry="15" style="fill:var(--grey);opacity:.4"/>
+    <g style="fill:var(--sx-s)"><circle cx="246" cy="136" r="6"/><circle cx="238" cy="124" r="6"/><circle cx="226" cy="115" r="6"/><circle cx="212" cy="110" r="6"/><circle cx="198" cy="112" r="6"/></g>
+  </g>
+  <text x="250" y="250" text-anchor="middle" class="t" font-size="14" font-weight="600">the reader (a ribosome)</text>
+  <text x="250" y="268" text-anchor="middle" class="t-dim" font-size="12.5">walks along the copy and builds the protein</text>
+  <g class="fade d1" style="fill:var(--sx-s)">
+    <use href="#bio-prot" x="470" y="70"/><use href="#bio-prot" x="530" y="60"/><use href="#bio-prot" x="590" y="78"/>
+    <use href="#bio-prot" x="490" y="112"/><use href="#bio-prot" x="560" y="104"/><use href="#bio-prot" x="615" y="120"/>
+  </g>
+  <text class="fade d1" x="560" y="40" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--ink)">one copy is read again and again:</text>
+  <text class="fade d1" x="560" y="158" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">lots of protein</text>
+</g>
+
+<!-- 3. A microRNA in its holder -->
+<g class="sc" data-i="2">
+  <path d="M215 150 C 215 70, 485 70, 485 150 C 485 230, 215 230, 215 150 z" style="fill:var(--hand);fill-opacity:.12;stroke:var(--hand);stroke-width:2"/>
+  <text x="350" y="62" text-anchor="middle" class="t" font-size="14" font-weight="600">Argonaute (AGO2): a protein which holds the microRNA</text>
+  <rect class="fade d1" x="270" y="136" width="128" height="30" rx="6" style="fill:var(--hi);opacity:.5"/>
+  <line x1="256" y1="160" x2="444" y2="160" style="stroke:var(--sx-n);stroke-width:2"/>
+  <g style="fill:var(--sx-n)"><circle cx="262" cy="151" r="4.5"/><circle cx="280" cy="151" r="4.5"/><circle cx="298" cy="151" r="4.5"/><circle cx="316" cy="151" r="4.5"/><circle cx="334" cy="151" r="4.5"/><circle cx="352" cy="151" r="4.5"/><circle cx="370" cy="151" r="4.5"/><circle cx="388" cy="151" r="4.5"/><circle cx="406" cy="151" r="4.5"/><circle cx="424" cy="151" r="4.5"/><circle cx="440" cy="151" r="4.5"/></g>
+  <text x="250" y="186" class="t-dim" font-size="12">start</text>
+  <text x="350" y="212" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--sx-n)">the microRNA, about 22 letters</text>
+  <text class="fade d1" x="334" y="126" text-anchor="middle" font-size="12.5" font-weight="600" style="fill:var(--ink)">the seed, letters 2 to 8</text>
+  <text class="fade d2 t-dim" x="350" y="262" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">The holder keeps the seed's letters facing outwards, ready to pair with a target.</text>
+</g>
+
+<!-- 4. Looking for a match -->
+<g class="sc" data-i="3">
+  <line x1="40" y1="200" x2="660" y2="200" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+  <rect x="440" y="190" width="110" height="20" rx="5" style="fill:var(--sx-s);opacity:.25"/>
+  <text x="495" y="232" text-anchor="middle" font-size="12.5" style="fill:var(--sx-s)">letters which pair with the seed</text>
+  <text x="40" y="232" class="t-dim" font-size="12.5">messenger RNA</text>
+  <g class="drift">
+    <path d="M420 150 C 420 100, 580 100, 580 150 C 580 195, 420 195, 420 150 z" style="fill:var(--hand);fill-opacity:.12;stroke:var(--hand);stroke-width:2"/>
+    <line x1="436" y1="176" x2="566" y2="176" style="stroke:var(--sx-n);stroke-width:2"/>
+    <rect x="447" y="167" width="106" height="18" rx="4" style="fill:var(--hi);opacity:.5"/>
+    <g style="fill:var(--sx-n)"><circle cx="440" cy="176" r="4"/><circle cx="455" cy="176" r="4"/><circle cx="470" cy="176" r="4"/><circle cx="485" cy="176" r="4"/><circle cx="500" cy="176" r="4"/><circle cx="515" cy="176" r="4"/><circle cx="530" cy="176" r="4"/><circle cx="545" cy="176" r="4"/><circle cx="560" cy="176" r="4"/></g>
+  </g>
+  <g class="fade d3" style="stroke:var(--sx-s);stroke-width:2.5;stroke-linecap:round"><line x1="455" y1="182" x2="455" y2="194"/><line x1="470" y1="182" x2="470" y2="194"/><line x1="485" y1="182" x2="485" y2="194"/><line x1="500" y1="182" x2="500" y2="194"/><line x1="515" y1="182" x2="515" y2="194"/><line x1="530" y1="182" x2="530" y2="194"/></g>
+  <text x="350" y="46" text-anchor="middle" class="t" font-size="14" font-weight="600">The holder drifts along messenger RNAs, letting the seed try each stretch.</text>
+  <text class="fade d3" x="350" y="68" text-anchor="middle" font-size="13" style="fill:var(--grey)">When the seed's letters pair up (A with U, C with G), it grips.</text>
+</g>
+
+<!-- 5. Stuck on: the gene is turned down -->
+<g class="sc" data-i="4">
+  <line x1="40" y1="150" x2="560" y2="150" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+  <line class="fade d2" x1="560" y1="150" x2="660" y2="150" style="stroke:var(--ink);stroke-width:4;stroke-dasharray:3 9;stroke-linecap:round;opacity:.6"/>
+  <path d="M420 112 C 420 72, 560 72, 560 112 C 560 142, 420 142, 420 112 z" style="fill:var(--hand);fill-opacity:.12;stroke:var(--hand);stroke-width:2"/>
+  <line x1="436" y1="134" x2="546" y2="134" style="stroke:var(--sx-n);stroke-width:2"/>
+  <g style="stroke:var(--sx-s);stroke-width:2.5"><line x1="450" y1="138" x2="450" y2="146"/><line x1="465" y1="138" x2="465" y2="146"/><line x1="480" y1="138" x2="480" y2="146"/><line x1="495" y1="138" x2="495" y2="146"/><line x1="510" y1="138" x2="510" y2="146"/><line x1="525" y1="138" x2="525" y2="146"/></g>
+  <ellipse cx="170" cy="132" rx="34" ry="20" style="fill:var(--grey);opacity:.45"/>
+  <text x="170" y="92" text-anchor="middle" class="t-dim" font-size="12.5">the reader slows down</text>
+  <text class="fade d2 t-dim" x="610" y="128" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">the copy is</text>
+  <text class="fade d2 t-dim" x="610" y="178" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">broken down sooner</text>
+  <text x="60" y="220" class="t-dim" font-size="12.5">without the microRNA</text>
+  <g style="fill:var(--sx-s)"><use href="#bio-prot" x="215" y="216"/><use href="#bio-prot" x="260" y="216"/><use href="#bio-prot" x="305" y="216"/><use href="#bio-prot" x="350" y="216"/><use href="#bio-prot" x="395" y="216"/><use href="#bio-prot" x="440" y="216"/></g>
+  <text class="fade d3" x="60" y="256" font-size="12.5" font-weight="600" style="fill:var(--ink)">with it stuck on</text>
+  <g class="fade d3" style="fill:var(--sx-s)"><use href="#bio-prot" x="215" y="252"/><use href="#bio-prot" x="260" y="252"/></g>
+  <text class="fade d3" x="660" y="256" text-anchor="end" font-size="13" font-weight="600" style="fill:var(--ink)">less protein: the gene is turned down</text>
+</g>
+
+<!-- 6. How the lab caught the pairs -->
+<g class="sc" data-i="5">
+  <path d="M60 140 C 60 80, 260 80, 260 140 C 260 195, 60 195, 60 140 z" style="fill:var(--hand);fill-opacity:.12;stroke:var(--hand);stroke-width:2"/>
+  <line x1="90" y1="128" x2="200" y2="128" style="stroke:var(--sx-n);stroke-width:3"/>
+  <line x1="80" y1="150" x2="240" y2="150" style="stroke:var(--ink);stroke-width:3"/>
+  <g style="stroke:var(--sx-s);stroke-width:2"><line x1="105" y1="132" x2="105" y2="146"/><line x1="120" y1="132" x2="120" y2="146"/><line x1="135" y1="132" x2="135" y2="146"/><line x1="150" y1="132" x2="150" y2="146"/><line x1="165" y1="132" x2="165" y2="146"/></g>
+  <text x="160" y="60" text-anchor="middle" class="t" font-size="14" font-weight="600">1. Freeze them in place</text>
+  <text x="160" y="214" text-anchor="middle" class="t-dim" font-size="12.5">holder, microRNA and target, caught together</text>
+  <path class="fade d1" d="M275 140 L 330 140" marker-end="url(#bio-arr)" style="stroke:var(--grey);stroke-width:2"/>
+  <g class="fade d1">
+    <text x="470" y="60" text-anchor="middle" class="t" font-size="14" font-weight="600" style="fill:var(--ink)">2. Glue the two strands end to end</text>
+    <line x1="350" y1="140" x2="440" y2="140" style="stroke:var(--sx-n);stroke-width:4;stroke-linecap:round"/>
+    <circle cx="446" cy="140" r="5" style="fill:var(--hand)"/>
+    <line x1="452" y1="140" x2="600" y2="140" style="stroke:var(--ink);stroke-width:4;stroke-linecap:round"/>
+    <text x="395" y="166" text-anchor="middle" font-size="12.5" style="fill:var(--sx-n)">microRNA</text>
+    <text x="526" y="166" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">target</text>
+  </g>
+  <g class="fade d2">
+    <text x="470" y="214" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink)">3. Read the letters: one real pair, label 1</text>
+    <text x="470" y="240" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">A microRNA with a site it was never caught on gives a label 0.</text>
+  </g>
+</g>
+
+<!-- 7. The question for the models -->
+<g class="sc" data-i="6">
+  <rect x="40" y="96" width="180" height="56" rx="12" style="fill:none;stroke:var(--sx-n);stroke-width:2"/>
+  <text x="130" y="122" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--sx-n)">a microRNA</text>
+  <text x="130" y="141" text-anchor="middle" font-size="12" style="fill:var(--grey)">about 22 letters</text>
+  <text x="240" y="130" text-anchor="middle" font-size="22" style="fill:var(--grey)">+</text>
+  <rect x="260" y="96" width="200" height="56" rx="12" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+  <text x="360" y="122" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink)">a target site</text>
+  <text x="360" y="141" text-anchor="middle" font-size="12" style="fill:var(--grey)">50 letters of messenger RNA</text>
+  <path class="fade d1" d="M475 124 L 525 124" marker-end="url(#bio-arr)" style="stroke:var(--grey);stroke-width:2"/>
+  <g class="fade d1"><circle cx="575" cy="124" r="34" style="fill:var(--hi);opacity:.5"/><text x="575" y="134" text-anchor="middle" font-size="30" font-weight="700" style="fill:var(--ink)">?</text></g>
+  <text class="fade d2" x="350" y="206" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--ink)">Would the holder grip these two together? 1 if yes, 0 if no.</text>
+  <text class="fade d2" x="350" y="230" text-anchor="middle" font-size="12.5" style="fill:var(--grey)">The letters are all a model gets. No lab, no cell: it has to learn the signs from 8,140 examples.</text>
+</g>
+</svg>
+</div>
+<div class="bio-ctl"><button type="button" data-act="prev" aria-label="Previous step">Back</button><button type="button" data-act="next">Next</button><span class="bio-pos" aria-live="polite"></span></div>
+<ol class="bio-steps">
+<li><strong>The recipe is copied.</strong> A gene is a recipe kept in the DNA. When the cell needs it, it makes a working copy, a messenger RNA, and sends it out.</li>
+<li><strong>The copy is read.</strong> A reader, the ribosome, walks along the copy and builds the protein. One copy is read again and again.</li>
+<li><strong>A microRNA in its holder.</strong> A microRNA never works alone. A protein called Argonaute (AGO2) holds it, with the seed, letters 2 to 8, facing out.</li>
+<li><strong>Looking for a match.</strong> The holder drifts along messenger RNAs. When the seed's letters pair with a stretch of one, it grips.</li>
+<li><strong>The gene is turned down.</strong> Stuck on, it slows the reading and gets the copy broken down sooner. Less protein is made.</li>
+<li><strong>How the lab caught the pairs.</strong> The CLASH experiment freezes the holder with what it is gripping, glues the microRNA to its target and reads both. Each one is a real pair.</li>
+<li><strong>The question for the models.</strong> Given only the letters of a microRNA and a 50-letter site, would the two be gripped together?</li>
+</ol>
+<figcaption>How a microRNA turns a gene down, simplified. Use Next and Back, or click a step.</figcaption>
+</figure>
+<script>
+  // A reader-paced stepper: one scene at a time, its parts fading in, and the matching step highlighted below.
+  (function () {
+    var fig = document.getElementById('mirna-steps'); if (!fig) return;
+    var scenes = fig.querySelectorAll('.sc'), steps = fig.querySelectorAll('.bio-steps li'), pos = fig.querySelector('.bio-pos'), i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(scenes.length - 1, n));
+      scenes.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+      steps.forEach(function (li, k) { li.classList.toggle('cur', k === i); li.classList.toggle('done', k < i); });
+      pos.textContent = 'Step ' + (i + 1) + ' of ' + scenes.length;
+      fig.querySelector('[data-act="prev"]').disabled = i === 0;
+      fig.querySelector('[data-act="next"]').textContent = i === scenes.length - 1 ? 'Start again' : 'Next';
+    }
+    fig.querySelector('[data-act="prev"]').addEventListener('click', function () { show(i - 1); });
+    fig.querySelector('[data-act="next"]').addEventListener('click', function () { show(i === scenes.length - 1 ? 0 : i + 1); });
+    steps.forEach(function (li, k) { li.addEventListener('click', function () { show(k); }); });
+    fig.classList.add('js');
+    show(0);
+  })();
+</script>

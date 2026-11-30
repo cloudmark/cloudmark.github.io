@@ -7,6 +7,7 @@
   tint: "#dff3ef"
   text: "#146b61"
   doodle: tickets
+  cover: /images/covers/theme-events.jpg
   blurb: An ordered log, read three ways, folded into state.
   project: EventStore
   project_url: https://github.com/fifteen02/eventstore
@@ -16,6 +17,7 @@
   tint: "#fdebd6"
   text: "#a4500a"
   doodle: alicebob
+  cover: /images/covers/theme-actors.jpg
   blurb: Messages, mailboxes and supervision, from Akka to Cats-Actors.
   project: Cats-Actors
   project_url: https://github.com/suprnation/cats-actors
@@ -25,6 +27,7 @@
   tint: "#ebe8ff"
   text: "#4a3cc0"
   doodle: crown
+  cover: /images/covers/theme-fp.jpg
   blurb: From closures to lambda calculus to ZIO.
 - key: infra
   name: Infrastructure
@@ -32,6 +35,7 @@
   tint: "#e1edfb"
   text: "#235f9f"
   doodle: containers
+  cover: /images/covers/theme-infra.jpg
   blurb: Containers and Kubernetes, the parts I actually used.
 - key: ml
   name: Machine learning
@@ -39,6 +43,7 @@
   tint: "#ebf3dc"
   text: "#4b6b17"
   doodle: tree
+  cover: /images/covers/theme-ml.jpg
   blurb: Small models, built by hand.
   project: Agentomics-ML
   project_url: https://github.com/BioGeMT/Agentomics-ML
@@ -48,4 +53,5 @@
   tint: "#fde3e6"
   text: "#b02236"
   doodle: braces
+  cover: /images/covers/theme-web.jpg
   blurb: Front-end tricks from the Angular years.

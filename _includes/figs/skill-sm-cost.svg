@@ -1,0 +1,12 @@
+<svg class="fig-svg" viewBox="0 0 700 170" role="img" aria-label="Total cost and training time of the 18 skill runs and the 18 state-machine runs." xmlns="http://www.w3.org/2000/svg">
+<text class="t" x="10.0" y="52.0" text-anchor="start" font-size="12.5" font-weight="600">Cost, 18 runs</text>
+<rect class="f-skill hit" x="150" y="26.0" width="184.4" height="16" rx="4" tabindex="0" role="img" aria-label="Skill: USD 53 in total · top-of-line USD 5.11 a run · mid-range USD 1.23 a run" data-tip="Skill: USD 53 in total · top-of-line USD 5.11 a run · mid-range USD 1.23 a run"/>
+<text class="t-dim" x="342.4" y="39.0" text-anchor="start" font-size="11.5">USD 53  skill</text>
+<rect class="f-sm hit" x="150" y="48.0" width="490.0" height="16" rx="4" tabindex="0" role="img" aria-label="State machine: USD 141 in total · top-of-line USD 14.64 a run · mid-range USD 2.41 a run" data-tip="State machine: USD 141 in total · top-of-line USD 14.64 a run · mid-range USD 2.41 a run"/>
+<text class="t-dim" x="648.0" y="61.0" text-anchor="start" font-size="11.5">USD 141  state machine</text>
+<text class="t" x="10.0" y="118.0" text-anchor="start" font-size="12.5" font-weight="600">Training time</text>
+<rect class="f-skill hit" x="150" y="92.0" width="126.5" height="16" rx="4" tabindex="0" role="img" aria-label="Skill: 4.4 h in total · top-of-line 22 min a run · mid-range 9 min a run" data-tip="Skill: 4.4 h in total · top-of-line 22 min a run · mid-range 9 min a run"/>
+<text class="t-dim" x="284.5" y="105.0" text-anchor="start" font-size="11.5">4.4 h  skill</text>
+<rect class="f-sm hit" x="150" y="114.0" width="490.0" height="16" rx="4" tabindex="0" role="img" aria-label="State machine: 17.0 h in total · top-of-line 62 min a run · mid-range 52 min a run" data-tip="State machine: 17.0 h in total · top-of-line 62 min a run · mid-range 52 min a run"/>
+<text class="t-dim" x="648.0" y="127.0" text-anchor="start" font-size="11.5">17.0 h  state machine</text>
+</svg>

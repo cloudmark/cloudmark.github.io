@@ -4,53 +4,94 @@ layout: default
 {% assign theme = site.data.themes | where: "key", page.theme | first %}
 {% assign series_key = nil %}{% for tag in page.tags %}{% if site.data.series[tag] %}{% assign series_key = tag %}{% endif %}{% endfor %}
 {% if series_key %}{% assign series_n = site.posts | where_exp: "p", "p.tags contains series_key" %}{% if series_n.size < 2 %}{% assign series_key = nil %}{% endif %}{% endif %}
-<div class="post-grid"{% if theme %} style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}"{% endif %}>
-  <a class="back" href="{{ site.baseurl }}/">{% include arrow.html back=true %} All posts</a>
-  <aside class="rail">
-    {% if theme %}<a class="rail-doodle" href="{{ site.baseurl }}/#{{ theme.key }}" aria-label="More in {{ theme.name }}">{% include doodle.html theme=theme %}</a>{% endif %}
-    <nav class="toc" aria-label="In this post" hidden><b>In this post</b><div></div></nav>
-  </aside>
-  <article class="post">
-    <h1 class="pt">{{ page.title }}</h1>
-    <div class="meta">
-      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time> · {{ content | number_of_words | divided_by: 220 | plus: 1 }} min read
-      {% if theme %} · <a class="theme-link" href="{{ site.baseurl }}/#{{ theme.key }}">{{ theme.name }}</a>{% endif %}
-      {% if series_key %}
-        {% assign series = site.posts | where_exp: "p", "p.tags contains series_key" | sort: "date" %}
-        {% for p in series %}{% if p.url == page.url %}{% assign part = forloop.index %}{% endif %}{% endfor %}
-        · <a class="series-link" href="#series">{{ site.data.series[series_key].label | remove: " series" }}, part {{ part }} of {{ series.size }}</a>
+{%- comment -%}
+  Editorial layout (after Increment): the theme is the post's "issue". A thick bar in the issue's colour opens and
+  closes the header; long posts open with a contents list; the text runs in one column; "Continue reading" closes.
+  `cover:` in the front matter adds a full-width illustration above the header (the older `image:` is for sharing).
+{%- endcomment -%}
+{%- if theme -%}{%- for t in site.data.themes -%}{%- if t.key == theme.key -%}{%- assign issue_no = forloop.index | prepend: '0' | slice: -2, 2 -%}{%- endif -%}{%- endfor -%}{%- endif %}
+<div class="article"{% if theme %} style="--tint:{{ theme.tint }};--c:{{ theme.color }};--ct:{{ theme.text }}"{% endif %}>
+  {% if page.cover %}<div class="cover-art"><img src="{{ site.baseurl }}{{ page.cover }}" alt="{{ page.cover_alt | default: '' }}"></div>{% endif %}
+  <div class="wide">
+    <header class="a-head">
+      <div>
+        <time class="by" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.published == false %} <span class="draft">Draft</span>{% endif %}
+        <h1 class="pt">{{ page.title }}</h1>
+        {% if page.summary %}<p class="dek">{{ page.summary }}</p>{% endif %}
+        <div class="meta">
+          {{ content | strip_html | number_of_words | divided_by: 220 | plus: 1 }} min read
+          {% if series_key %}
+            {% assign series = site.posts | where_exp: "p", "p.tags contains series_key" | sort: "date" %}
+            {% for p in series %}{% if p.url == page.url %}{% assign part = forloop.index %}{% endif %}{% endfor %}
+            · <a class="series-link" href="#series">{{ site.data.series[series_key].label | remove: " series" }}, part {{ part }} of {{ series.size }}</a>
+          {% endif %}
+        </div>
+      </div>
+      {% if theme %}
+      <aside class="part-of">
+        <span class="caps">Part of</span>
+        <a class="badge" href="{{ site.baseurl }}/themes/{{ theme.key }}/"><span><i>Theme {{ issue_no }}</i>{% assign same_n = site.posts | where: "theme", theme.key %}<i>{{ same_n.size }} posts</i></span><b>{{ theme.name }}</b></a>
+      </aside>
       {% endif %}
+    </header>
+    <div class="a-body">
+      <article class="post">
+        <nav class="contents" aria-labelledby="contents-h" hidden><p class="caps-s" id="contents-h">In this post</p><ol></ol></nav>
+        <div class="prose">
+          {{ content }}
+        </div>
+
+        {% if series_key %}
+          {% assign sd = site.data.series[series_key] %}
+          <nav class="series" id="series" aria-labelledby="series-h">
+            <h2 id="series-h">The {{ sd.label | remove: " series" }} series</h2>
+            <ol>
+              {% for p in series %}<li>{% if p.url == page.url %}<b aria-current="page">{{ p.title }}</b>{% else %}<a href="{{ site.baseurl }}{{ p.url }}">{{ p.title }}</a>{% endif %}</li>{% endfor %}
+            </ol>
+            {% if sd.url %}<a class="project" href="{{ sd.url }}">{{ sd.project }} on GitHub {% include arrow.html %}</a>{% endif %}
+          </nav>
+        {% endif %}
+
+        {% if theme %}
+          {% assign same = site.posts | where: "theme", page.theme | sort: "date" %}
+          {% for p in same %}{% if p.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
+          {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}
+          {% if same.size > 1 %}
+          <nav class="next" aria-label="More in {{ theme.name }}">
+            {% if i > 0 %}{% assign p = same[prev_i] %}<a href="{{ site.baseurl }}{{ p.url }}"><small>{% include arrow.html back=true %} Previous in {{ theme.name | downcase }}</small><b>{{ p.title }}</b></a>{% else %}<span></span>{% endif %}
+            {% if next_i < same.size %}{% assign p = same[next_i] %}<a class="fwd" href="{{ site.baseurl }}{{ p.url }}"><small>Next in {{ theme.name | downcase }} {% include arrow.html %}</small><b>{{ p.title }}</b></a>{% endif %}
+          </nav>
+          {% endif %}
+        {% endif %}
+        {%- comment -%} After Increment's "About the author": the editor's note closes every post. {%- endcomment %}
+        <aside class="editor-note" aria-labelledby="editor-h">
+          <img src="{{ site.baseurl }}/images/about-portrait.webp" width="72" height="72" alt="" loading="lazy">
+          <div>
+            <h2 class="caps-s" id="editor-h">About the editor</h2>
+            <p><b>{{ site.name }}</b> edits {{ site.brand }} and builds the tools it writes about, from Cats-Actors to EventStore and Agentomics-ML. He writes from Malta.</p>
+            <p class="caps links"><a href="{{ site.baseurl }}/about/">About {{ site.brand }} {% include arrow.html %}</a><a href="{{ site.baseurl }}/#build">Projects {% include arrow.html %}</a><a href="{{ site.baseurl }}/feed.xml">RSS</a></p>
+          </div>
+        </aside>
+      </article>
     </div>
-
-    <div class="prose">
-      {{ content }}
+  </div>
+  {%- assign others = site.posts | where_exp: "p", "p.url != page.url" -%}
+  {%- if theme -%}{%- assign others = site.posts | where: "theme", page.theme | where_exp: "p", "p.url != page.url" -%}{%- if others.size < 3 -%}{%- assign others = site.posts | where_exp: "p", "p.url != page.url" -%}{%- endif -%}{%- endif %}
+  <section class="more-band" aria-labelledby="more-h">
+    <div class="wide">
+      <h2 class="caps" id="more-h">Continue reading</h2>
+      <div class="three">
+        {%- for p in others limit: 3 -%}{%- assign pt = site.data.themes | where: "key", p.theme | first %}
+        <article{% if pt %} style="--tint:{{ pt.tint }};--c:{{ pt.color }};--ct:{{ pt.text }}"{% endif %}>
+          {% if pt %}<a class="tag" href="{{ site.baseurl }}/themes/{{ pt.key }}/"><span>{% for t in site.data.themes %}{% if t.key == pt.key %}{{ forloop.index | prepend: '0' | slice: -2, 2 }}{% endif %}{% endfor %}</span><span>{{ pt.name }}</span></a>{% endif %}
+          <time class="by" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%-d %B %Y" }}</time>{% if p.published == false %} <span class="draft">Draft</span>{% endif %}
+          <h3><a href="{{ site.baseurl }}{{ p.url }}">{{ p.title }}</a></h3>
+          <p>{% if p.summary %}{{ p.summary }}{% else %}{{ p.excerpt | strip_html | truncatewords: 24 }}{% endif %}</p>
+        </article>
+        {%- endfor %}
+      </div>
     </div>
-
-    {% if series_key %}
-      {% assign sd = site.data.series[series_key] %}
-      <nav class="series" id="series" aria-labelledby="series-h">
-        <h2 id="series-h">The {{ sd.label | remove: " series" }} series</h2>
-        <ol>
-          {% for p in series %}<li>{% if p.url == page.url %}<b aria-current="page">{{ p.title }}</b>{% else %}<a href="{{ site.baseurl }}{{ p.url }}">{{ p.title }}</a>{% endif %}</li>{% endfor %}
-        </ol>
-        {% if sd.url %}<a class="project" href="{{ sd.url }}">{{ sd.project }} on GitHub {% include arrow.html %}</a>{% endif %}
-      </nav>
-    {% endif %}
-
-    {% if theme %}
-      {% assign same = site.posts | where: "theme", page.theme | sort: "date" %}
-      {% for p in same %}{% if p.url == page.url %}{% assign i = forloop.index0 %}{% endif %}{% endfor %}
-      {% assign prev_i = i | minus: 1 %}{% assign next_i = i | plus: 1 %}
-      {% if same.size > 1 %}
-      <nav class="next" aria-label="More in {{ theme.name }}">
-        {% if i > 0 %}{% assign p = same[prev_i] %}<a href="{{ site.baseurl }}{{ p.url }}"><small>{% include arrow.html back=true %} Previous in {{ theme.name | downcase }}</small><b>{{ p.title }}</b></a>{% else %}<span></span>{% endif %}
-        {% if next_i < same.size %}{% assign p = same[next_i] %}<a class="fwd" href="{{ site.baseurl }}{{ p.url }}"><small>Next in {{ theme.name | downcase }} {% include arrow.html %}</small><b>{{ p.title }}</b></a>{% endif %}
-      </nav>
-      {% endif %}
-    {% endif %}
-
-    {% include disqus.html %}
-  </article>
+  </section>
 </div>
 <script>
   // Code blocks get a header with the language and a copy button.
@@ -70,20 +111,24 @@ layout: default
     });
   })();
 
-  // Contents from the post's own h2s; shown only when there are enough to help.
+  // Increment's rhythm: every other section (a heading and everything up to the next one) steps right on wide screens.
   (function () {
-    var h1s = document.querySelectorAll('.prose h1[id]'), hs = h1s.length >= 2 ? h1s : document.querySelectorAll('.prose h2[id]'), toc = document.querySelector('.toc');
-    if (hs.length < 3 || !toc) return;
-    var list = toc.querySelector('div');
-    hs.forEach(function (h) { var a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; list.appendChild(a); });
-    toc.hidden = false;
-    var dt = document.querySelector('.drawer-toc');
-    if (dt) { dt.querySelector('div').innerHTML = list.innerHTML; dt.hidden = false; dt.style.setProperty('--c', getComputedStyle(document.querySelector('.post-grid')).getPropertyValue('--c')); }
-    var all = document.querySelectorAll('.toc a, .drawer-toc a');
-    var links = list.querySelectorAll('a');
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) all.forEach(function (a) { a.toggleAttribute('aria-current', a.hash === '#' + e.target.id); }); });
-    }, { rootMargin: '0px 0px -70% 0px' });
-    hs.forEach(function (h) { io.observe(h); });
+    var prose = document.querySelector('.article .prose'); if (!prose) return;
+    var level = prose.querySelectorAll(':scope > h2').length >= 2 ? 'H2' : 'H3', n = 0, shift = false;
+    [].forEach.call(prose.children, function (el) {
+      if (el.tagName === level) { n++; shift = n % 2 === 0; }
+      if (shift && el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') el.classList.add('shift');
+    });
+  })();
+
+  // Contents: long posts (four or more sections, about eight minutes or more) list their sections at the top.
+  (function () {
+    var h2s = document.querySelectorAll('.prose h2[id]'), hs = h2s.length >= 2 ? h2s : document.querySelectorAll('.prose h3[id]');
+    var contents = document.querySelector('.contents'), words = document.querySelector('.prose').textContent.split(/\s+/).length;
+    if (!contents || hs.length < 4 || words < 1700) return;
+    var ol = contents.querySelector('ol');
+    hs.forEach(function (h) { var li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; li.appendChild(a); ol.appendChild(li); });
+    contents.querySelector('p').textContent = 'In this post · ' + hs.length + ' sections';
+    contents.hidden = false;
   })();
 </script>

@@ -5,7 +5,9 @@ image: /images/eventstore/logo-small.png
 date: 2026-10-13 00:01:00 +0200
 tags: [eventstore]
 theme: events
-summary: "One index, one writer, and the exact delivery guarantee you get."
+summary: "Billing, notifications and a dashboard all need to hear about Wile E. Coyote's orders. EventStore gives them one ordered log with one index and one writer, and a precise at-least-once guarantee."
+cover: /images/covers/2026-10-13-eventstore-introducing.jpg
+cover_alt: "Illustration: One long ordered ribbon of tickets flowing out of a single typewriter operated by one writer, while many small figures read along the ribbon from both sides."
 ---
 
 <img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
@@ -13,7 +15,7 @@ Every system I have worked on eventually grows the same bit of plumbing. Somethi
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples).
 
-# Meet ACME
+## Meet ACME
 Throughout this series we will follow ACME Corporation, the company that sells rockets, anvils and giant magnets. Its best customer, by far, is Wile E. Coyote. Every time Wile orders something, three services need to know: **billing** has to charge him, **notifications** has to tell him his rocket has shipped (again), and a **dashboard** keeps a running tally of who is spending what.
 
 Simple enough, until billing is down for five minutes. When it comes back, which orders did it miss? In what order did they happen? And how does it avoid charging Wile twice for the same rocket? Those three questions are what EventStore answers, and this is the shape of the answer:
@@ -22,7 +24,7 @@ Simple enough, until billing is down for five minutes. When it comes back, which
 
 Messages come in over REST or an AMQP queue, every one of them gets the next number in a single log, and consumers read that log either by having it **pushed** to them over AMQP or by **pulling** it over HTTP from any point in history.
 
-# One Log, One Index
+## One Log, One Index
 That number is the **global index**: 1, 2, 3 and so on, across every type of message. Think of it as the ticket number at the deli counter. Everyone gets a number, the numbers only go up, and "where am I in the queue?" is answered by a single integer. That one number does three jobs at once:
 
  1. **Identity**: message 42 is message 42, forever.
@@ -35,7 +37,7 @@ If you have used Kafka you might be wondering why there is only one counter. Kaf
 
 Offset 1 on partition 0 and offset 1 on partition 1 say nothing about which happened first, and two consumers can each be "ahead" of the other on different partitions. EventStore deliberately makes the opposite trade: one counter, so every consumer agrees on what happened before what, and progress is always a single number. The price is paid on the write path.
 
-# Getting a Message In
+## Getting a Message In
 Here is the heart of the ingestion code, trimmed slightly:
 
 ```java
@@ -77,14 +79,14 @@ Reading these line by line:
 
 Adding clients mostly adds queueing, exactly as you would expect from a single writer. A database across a network will be slower, but the shape will not change. If you need tens of thousands of events per second in one stream, this is the wrong tool; if you need hundreds to a couple of thousand, with an order you never have to think about, it fits comfortably.
 
-## One Instance per Database
+### One Instance per Database
 The single writer has one more consequence. EventStore hands out indices from memory: on startup it reads the highest index into a counter and counts up from there. Picture two deli counters handing out tickets from two rolls that both start at 42: two customers get ticket 43, and one of them is going to be disappointed (the second insert fails on the primary key). So the rule is **exactly one instance per database**, and that includes deployments:
 
 <img class="center" style="width: 680px" alt="A rolling update briefly runs two writers; Recreate stops the old instance first" src="{{ site.baseurl }}/images/eventstore/es-deploy.png"/>
 
 Use a `Recreate` deployment rather than a rolling update. During the short gap, REST producers retry, AMQP producers do not even notice (their messages wait in the queue), and readers reconnect from their bookmarks. One more thing to budget for: shutdown waits up to 30 seconds while streams are connected, because an open stream is a request that never finishes on its own. With a single stream connected I saw about 25 seconds. That is not a hang.
 
-# Your First Message
+## Your First Message
 Let's run it. You will need Docker, Java 25 and Maven:
 
 ```bash
@@ -114,7 +116,7 @@ curl -X PUT http://localhost:8083/api/events/message \
 
 The response is the stored message, and `id` is its index. Why 2 and not 1? Every time EventStore starts it writes a `StartMarker` into the log, so restarts are recorded right there in the history. Reading it back is one request away, and the next post is all about that.
 
-## Publishing Over AMQP
+### Publishing Over AMQP
 Producers that already sit on a broker can publish to an input queue instead of calling REST. The body is the content as JSON and everything else travels as headers; `messageType` is the one that is required:
 
 ```java
@@ -145,7 +147,7 @@ eventstore.input.rejected messages 1 consumers 0
 
 The bad message is parked in the dead-letter queue, the valid one was stored, and ingestion carried on.
 
-# Duplicates
+## Duplicates
 What happens if a producer sends the same thing twice? Let's try:
 
 ```bash
@@ -166,7 +168,7 @@ Why such a narrow window? Because it targets one specific accident: a producer s
  - Only the body is hashed, so give every real event a unique body. Two genuine `OrderPlaced` events that both just say `{"orderId":"o-1"}` collapse into one while the window is open.
  - Outside the window nothing is suppressed, so producers that need exactly-once writes bring their own idempotency key.
 
-# The Guarantee
+## The Guarantee
 Let's be precise, because this one sentence shapes every consumer in this series. EventStore gives you **at-least-once delivery over a gap-free, totally ordered log**:
 
  - A committed message is never lost, and indices never repeat or skip.
@@ -175,7 +177,7 @@ Let's be precise, because this one sentence shapes every consumer in this series
 
 So every consumer we write is idempotent, and the index makes that cheap: it is unique, it never changes, and it arrives with every message.
 
-# Conclusion :tada:
+## Conclusion :tada:
 In this blog post we introduced EventStore and the decisions behind it. In summary:
 
  - **One index**: one number is a message's identity, a consumer's position and your idempotency key, and it gives every consumer the same order.

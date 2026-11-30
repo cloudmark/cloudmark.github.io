@@ -1,0 +1,289 @@
+<figure class="fig tanim" id="test-anim">
+<div class="tanim-stage"><canvas aria-label="Animation of how a run is tested, drawn from one real run: what a test pair is, the split, the iterations, the hand-over of the test inputs, one prediction per pair, the labels revealed, the pairs ranked, and the precision-recall curve traced binder by binder until its area, the AU-PRC, is measured." role="img"></canvas></div>
+<div class="tanim-ctl"><button type="button" data-act="play" aria-pressed="false">Play</button><button type="button" data-act="replay">Replay</button><span class="tanim-pos" aria-live="polite"></span></div>
+<ol class="tanim-steps">
+<li>A test pair is a microRNA and a 50-letter stretch of RNA. The question is whether they bind. We follow one of them, <code>test-113</code>, the whole way.</li>
+<li>The run gets 8,140 training pairs with their labels. The 1,018 test pairs stay with the person, their labels locked.</li>
+<li>It splits the training pairs: 6,512 to learn from and 1,628 to check itself on. It never trains on the validation pairs.</li>
+<li>Three iterations, each scored on validation: 0.872, 0.886, 0.891. The best one is kept. The test set has not been touched.</li>
+<li>Only now are the test inputs handed over, without labels.</li>
+<li>The chosen model gives every pair one probability. <code>test-113</code> gets 0.976. No more training after this.</li>
+<li>We unlock the labels. Blue pairs really bind, red ones do not.</li>
+<li>We rank the pairs from most to least likely to bind, like a barcode.</li>
+<li>We walk down the ranking. At every binder we ask what share of the pairs so far bind: the precision. The first mistake is at rank 69, and <code>test-113</code>, at rank 70, scores 69/70.</li>
+<li>The average precision over all 495 binders is the area under the curve: 0.903, the score in every chart in this post.</li>
+</ol>
+<figcaption>How every run is tested, drawn from one real run: Claude Opus 5.5 with the skill and reasoning off. Every test dot is one of the 1,018 real test pairs, placed at the probability this run gave it and coloured by its real label; the ranking, the curve and the 0.903 are computed from them as the animation plays. The training dots are only illustrative: the right number, in random places. Click a step to play it.</figcaption>
+</figure>
+<script type="application/json" id="test-anim-data">{% include figs/skill-sm-testdata.json %}</script>
+<script>
+  // A 3Blue1Brown-style walk through the test procedure, drawn on a canvas from one real run's predictions.
+  // Time runs through ten scenes; everything on the stage is a function of time, eased between scene keyframes,
+  // so the animation can be played, paused, replayed or jumped to any scene. A narration line explains each one.
+  (function () {
+    var fig = document.getElementById('test-anim'); if (!fig) return;
+    var D = JSON.parse(document.getElementById('test-anim-data').textContent);
+    var cv = fig.querySelector('canvas'), cx = cv.getContext('2d');
+    var W = 1280, H = 720;
+    var C = { bg: '#0e1016', ink: '#ece6e2', dim: '#8d8f99', blue: '#58c4dd', red: '#fc6255', grey: '#9aa0a6', yellow: '#f4d345', teal: '#5cd0b3' };
+    var SERIF = '"Newsreader", Georgia, serif', SANS = '"Albert Sans", system-ui, sans-serif', MONO = '"Iosevka", ui-monospace, monospace';
+    var SCENES = [0, 6.5, 11, 16, 23, 27.5, 33, 37.5, 42.5, 57, 64];
+    var TITLES = ['One test pair', 'What a run is given', 'Split the training data', 'Iterate, scored on validation',
+                  'Hand over the test inputs', 'Predict once', 'Unlock the labels', 'Rank the pairs',
+                  'Walk down the ranking', 'The area is the score'];
+    var NARR = [
+      ['A test pair is a microRNA and a 50-letter stretch of RNA.', 'The question for the model: do these two bind? We will follow this pair all the way.'],
+      ['To learn from: 8,140 pairs, each with its label.', 'To be tested on: 1,018 pairs, kept by the person, labels locked away.'],
+      ['The run trains on 6,512 pairs and keeps 1,628 aside to check itself.', 'It never trains on the validation pairs, so their score stays honest.'],
+      ['Each iteration builds a new model and scores it on validation.', 'The best validation score picks the model. The test set is still untouched.'],
+      ['Only after the last iteration does the person hand over the test inputs.', 'Just the inputs. The labels stay locked.'],
+      ['The chosen model gives every pair one probability that it binds.', 'Our pair gets 0.976. No more training after this, and no changing its mind.'],
+      ['Now we unlock the labels: blue pairs really bind, red ones do not.', 'A good model pushes blue to the right and red to the left.'],
+      ['Sort the pairs from most to least likely to bind, like a barcode.', 'Far left is the model’s most confident call, far right its least.'],
+      null,
+      ['Average the precision over all 495 binders and you get the area under the curve:', '0.903, the AU-PRC. Random guessing would score about 0.49.']];
+    var steps = fig.querySelectorAll('.tanim-steps li'), pos = fig.querySelector('.tanim-pos'), play = fig.querySelector('[data-act="play"]');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var ease = function (u) { u = Math.max(0, Math.min(1, u)); return u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+    var lerp = function (a, b, u) { return a + (b - a) * u; };
+    var ME = 113, SEQ_MI = 'CAAAGTGCTGTTCGTGCAGGTAG', SEQ_T = 'GAACTGATATGCATGAATGGCACTTAAAATAAATATATTATGTTAACTCT';
+
+    // training pairs (illustrative): a cloud, then two blocks (80/20)
+    var NT = 8140, NTR = 6512, train = [];
+    for (var i = 0; i < NT; i++) {
+      var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd());
+      var c = { x: 250 + Math.cos(a) * r * 165, y: 370 + Math.sin(a) * r * 165, lab: rnd() < .5 ? 1 : 0 };
+      var isTr = i < NTR, k = isTr ? i : i - NTR;
+      c.sx = 80 + (k % 96) * 3.6; c.sy = (isTr ? 236 : 540) + Math.floor(k / 96) * 3.6; c.tr = isTr; train.push(c);
+    }
+    // the ranking: order by predicted probability, highest first
+    var NX = D.p.length, order = D.order;   // ranked on the full-precision probabilities, so ties break as in the report
+    var rankOf = new Array(NX); order.forEach(function (j, r) { rankOf[j] = r + 1; });
+    var POS = D.positives, cum = [0], binderPts = [];
+    order.forEach(function (j, r) { cum.push(cum[r] + D.y[j]); if (D.y[j]) binderPts.push([r + 1, cum[r + 1] / POS, cum[r + 1] / (r + 1)]); });
+    var firstMiss = order.findIndex(function (j) { return !D.y[j]; }) + 1;
+    var BX0 = 120, BX1 = 1160, BY = 176, BH = 34;
+    var barX = function (rank) { return BX0 + (rank - .5) / NX * (BX1 - BX0); };
+    var test = [];
+    for (var j = 0; j < NX; j++) {
+      test.push({ gx: 905 + (j % 34) * 8.2, gy: 226 + Math.floor(j / 34) * 7.4, p: D.p[j], y: D.y[j],
+                  mx: 522 + (j % 50) * 4, my: 418 + Math.floor(j / 50) * 1.4,
+                  lx: 160 + D.p[j] * 960, ly: 500 + (rnd() - .5) * 70, bx: barX(rankOf[j]) });
+    }
+
+    var t = 0, playing = false, last = 0, raf = null;
+    function scene(time) { for (var s = SCENES.length - 2; s >= 0; s--) if (time >= SCENES[s]) return s; return 0; }
+    function u(s, dur, delay) { return ease((t - SCENES[s] - (delay || 0)) / (dur || 1.6)); }
+    function after(s) { return t >= SCENES[s]; }
+    function size() {
+      var w = cv.parentNode.clientWidth, dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(w * H / W * dpr); cv.style.height = (w * H / W) + 'px';
+      cx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); draw();
+    }
+    function text(s, x, y, o) {
+      o = o || {}; cx.save(); cx.globalAlpha = o.a == null ? 1 : Math.max(0, o.a);
+      cx.fillStyle = o.c || C.ink; cx.textAlign = o.al || 'left'; cx.textBaseline = 'middle';
+      cx.font = (o.it ? 'italic ' : '') + (o.w || 400) + ' ' + (o.s || 22) + 'px ' + (o.f || SERIF);
+      cx.fillText(s, x, y); cx.restore();
+    }
+    function rrect(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
+    function lock(x, y, open, a) {
+      cx.save(); cx.globalAlpha = a; cx.strokeStyle = C.yellow; cx.fillStyle = C.yellow; cx.lineWidth = 4;
+      cx.beginPath(); cx.arc(x, y - 14 - open * 14, 11, Math.PI, 0); cx.stroke(); rrect(x - 17, y - 12, 34, 26, 5); cx.fill(); cx.restore();
+    }
+    function line(x1, y1, x2, y2, c, w, a, dash) { cx.save(); cx.globalAlpha = a; cx.strokeStyle = c; cx.lineWidth = w; if (dash) cx.setLineDash(dash); cx.beginPath(); cx.moveTo(x1, y1); cx.lineTo(x2, y2); cx.stroke(); cx.restore(); }
+    function ring(x, y, r, a) { cx.save(); cx.globalAlpha = a; cx.strokeStyle = C.yellow; cx.lineWidth = 2.5; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.stroke(); cx.restore(); }
+
+    // the walk (scene 8): which rank the pointer is at, by time
+    function walkRank() {
+      var w = t - SCENES[8];
+      if (w < 0) return 0;
+      if (w < 3) return Math.max(1, Math.round(lerp(1, firstMiss - 1, ease(w / 3))));
+      if (w < 5.5) return firstMiss;
+      if (w < 8.5) return rankOf[ME];
+      if (w < 13.5) { var q = (w - 8.5) / 5; return Math.round(lerp(rankOf[ME], NX, q * q)); }
+      return NX;
+    }
+    function walkNarr() {
+      var w = t - SCENES[8];
+      if (w < 3) return ['At every binder, ask: of the pairs so far, what share really bind?', 'That share is the precision. The first 68 all bind, so each scores 68/68 = 1.'];
+      if (w < 5.5) return ['Rank ' + firstMiss + ' is the first mistake: test-830 does not bind, even at 0.976.', 'It scores nothing itself, but it costs every binder ranked below it.'];
+      if (w < 8.5) return ['Rank ' + (firstMiss + 1) + ' is our pair, test-113. Of the first ' + (firstMiss + 1) + ' pairs, ' + cum[firstMiss + 1] + ' bind:', 'its precision is ' + cum[firstMiss + 1] + '/' + (firstMiss + 1) + ' = ' + (cum[firstMiss + 1] / (firstMiss + 1)).toFixed(3) + '. Its recall: ' + cum[firstMiss + 1] + ' of the 495 binders found.'];
+      return ['Every binder adds one point: recall along the bottom, precision up the side.', 'Lower in the ranking, more mistakes have piled up above, and precision falls.'];
+    }
+
+    function draw() {
+      var s = scene(t);
+      cx.fillStyle = C.bg; cx.fillRect(0, 0, W, H);
+      var tu = ease((t - SCENES[s]) / .7);
+      text(TITLES[s], W / 2, 44, { al: 'center', s: 32, a: tu, w: 500 });
+      text('step ' + (s + 1) + ' of 10', W / 2, 80, { al: 'center', s: 15, c: C.dim, a: tu, f: SANS });
+      var nr = s === 8 ? walkNarr() : NARR[s];
+      cx.fillStyle = 'rgba(255,255,255,.04)'; cx.fillRect(0, 642, W, 78);
+      text(nr[0], W / 2, 668, { al: 'center', s: 21, a: tu, it: true });
+      text(nr[1], W / 2, 698, { al: 'center', s: 21, a: tu, it: true, c: C.dim });
+
+      // ── scene 0: one pair, up close, which then becomes a dot in the test set
+      if (s === 0) {
+        var shrink = u(0, 1.4, 4.4), cardA = 1 - shrink, me = test[ME];
+        cx.save(); cx.globalAlpha = cardA; cx.strokeStyle = C.grey; cx.lineWidth = 2; rrect(250, 150, 780, 300, 20); cx.stroke(); cx.restore();
+        text('test-113', 290, 196, { s: 26, a: cardA * u(0, .8), w: 600, f: MONO });
+        text('microRNA', 290, 254, { s: 18, c: C.dim, a: cardA * u(0, .8, .5), f: SANS });
+        text(SEQ_MI, 420, 254, { s: 22, a: cardA * u(0, .8, .5), f: MONO, c: C.teal });
+        text('target site', 290, 304, { s: 18, c: C.dim, a: cardA * u(0, .8, 1.1), f: SANS });
+        text(SEQ_T, 420, 304, { s: 15, a: cardA * u(0, .8, 1.1), f: MONO, c: C.teal });
+        text('do they bind?', 290, 372, { s: 24, c: C.yellow, a: cardA * u(0, .8, 2.1), it: true });
+        text('the answer (the label) is hidden from the model', 290, 410, { s: 18, c: C.dim, a: cardA * u(0, .8, 2.8), it: true });
+        if (shrink > 0) { var x0 = lerp(640, me.gx, shrink), y0 = lerp(300, me.gy, shrink); cx.fillStyle = C.grey; cx.beginPath(); cx.arc(x0, y0, lerp(30, 3, shrink), 0, Math.PI * 2); cx.fill(); }
+        return finish(s);
+      }
+
+      // ── training dots (illustrative)
+      var split = after(2) ? u(2, 2) : 0, fadeTrain = after(4) ? lerp(1, .15, u(4)) : 1;
+      if (after(7)) fadeTrain *= 1 - u(7, 1);
+      if (fadeTrain > .01) {
+        for (var i = 0; i < NT; i++) {
+          var d = train[i];
+          cx.globalAlpha = fadeTrain * (s === 3 && !d.tr ? .6 + .4 * Math.sin(t * 6) : 1);
+          cx.fillStyle = d.lab ? C.blue : C.red;
+          cx.fillRect(lerp(d.x, d.sx, split) - 1.2, lerp(d.y, d.sy, split) - 1.2, 2.4, 2.4);
+        }
+        cx.globalAlpha = 1;
+        if (s < 4) {
+          text('training data · 8,140 pairs with labels', 80, 168, { s: 19, c: C.dim });
+          if (split > .02) { text('train · 6,512', 80, 220, { s: 19, a: split, it: true }); text('validation · 1,628', 80, 524, { s: 19, c: C.teal, a: split, it: true }); }
+        }
+      }
+
+      // ── the run and its iterations
+      var mA = after(3) ? u(3, 1) : 0;
+      if (s >= 5) mA = lerp(1, .15, u(5, 1.4));
+      if (s >= 7) mA = 0;
+      if (mA > 0) {
+        cx.save(); cx.globalAlpha = mA; cx.strokeStyle = C.teal; cx.lineWidth = 2.5; rrect(470, 200, 300, 240, 18); cx.stroke(); cx.restore();
+        text('the run', 620, 228, { al: 'center', s: 22, a: mA, it: true });
+        var it = s === 3 ? Math.min(2, Math.floor((t - SCENES[3]) / 1.8)) : 2;
+        for (var kk = 0; kk < 3; kk++) {
+          var on = s > 3 || kk <= it, best = (s > 3 || it === 2) && kk === 2;
+          text('iteration ' + (kk + 1), 500, 270 + kk * 38, { s: 19, a: mA * (on ? 1 : .25), f: SANS });
+          text('validation ' + D.val[kk].toFixed(3), 640, 270 + kk * 38, { s: 19, a: mA * (on ? 1 : .25), c: C.teal, it: true });
+          if (best) text('✓ kept', 742, 270 + kk * 38, { al: 'right', s: 18, a: mA * (s > 3 ? 1 : u(3, .8, 5.6)), c: C.yellow, f: SANS, w: 600 });
+        }
+      }
+
+      // ── test dots: locked grid → into the run → number line → coloured → barcode
+      var inM = after(4) ? u(4, 1.8) : 0, outL = after(5) ? u(5, 2) : 0, reveal = after(6) ? u(6, 1.2) : 0, toBar = after(7) ? u(7, 2.2) : 0;
+      var rk = walkRank();
+      for (var j = 0; j < NX; j++) {
+        var q = test[j], x, y;
+        if (toBar > 0) { x = lerp(q.lx, q.bx, toBar); y = lerp(q.ly, BY + BH / 2, toBar); }
+        else if (outL > 0) { x = lerp(q.mx, q.lx, outL); y = lerp(q.my, q.ly, outL); }
+        else { x = lerp(q.gx, q.mx, inM); y = lerp(q.gy, q.my, inM); }
+        cx.globalAlpha = (outL === 0 && inM >= 1 ? .4 : 1) * (s >= 8 && rankOf[j] > rk ? .35 : 1);
+        cx.fillStyle = reveal > 0 ? (q.y ? C.blue : C.red) : C.grey;
+        if (toBar >= 1) cx.fillRect(x - .6, BY, 1.2, BH);
+        else { cx.beginPath(); cx.arc(x, y, 2.5, 0, Math.PI * 2); cx.fill(); }
+      }
+      cx.globalAlpha = 1;
+      // our pair, followed from prediction to the ranking
+      if (s >= 5) {
+        var me2 = test[ME], mx2 = toBar > 0 ? lerp(me2.lx, me2.bx, toBar) : me2.lx, my2 = toBar > 0 ? lerp(me2.ly, BY + BH / 2, toBar) : me2.ly;
+        var meA = s === 5 ? u(5, .8, 1.8) : s <= 7 ? 1 : (s === 8 && rk >= firstMiss + 1 && t - SCENES[8] < 8.5 ? 1 : 0);
+        if (meA > 0) {
+          ring(mx2, my2, 9, meA);
+          if (s >= 7) text('test-113 · 0.976 · rank ' + rankOf[ME], mx2 + 14, my2 + 42, { s: 18, c: C.yellow, a: meA, f: SANS, w: 600 });
+          else text('test-113 · 0.976', mx2 - 14, my2 - 24, { al: 'right', s: 18, c: C.yellow, a: meA, f: SANS, w: 600 });
+        }
+      }
+      // the locked labels box, until they are unlocked
+      if (s >= 1 && s < 7) {
+        var boxA = (s === 1 ? u(1, .8) : 1) * (s >= 6 ? 1 - u(6, 1) : 1);
+        cx.save(); cx.globalAlpha = boxA; cx.strokeStyle = C.yellow; cx.setLineDash([7, 6]); cx.lineWidth = 2; rrect(890, 212, 300, 252, 16); cx.stroke(); cx.restore();
+        text('test set · 1,018 pairs', 890, 180, { s: 19, c: C.dim, a: boxA });
+        text(s >= 4 ? 'labels: still locked' : 'labels locked', 1190, 486, { al: 'right', s: 18, c: C.yellow, a: boxA, it: true });
+        lock(1190, 212, s >= 6 ? u(6, .8) : 0, boxA);
+      }
+      // the number line (scenes 5-6)
+      if (outL > 0 && s < 7) {
+        line(160, 556, 1120, 556, C.dim, 2, outL);
+        for (var v = 0; v <= 10; v++) line(160 + v * 96, 556, 160 + v * 96, v % 5 ? 564 : 570, C.dim, 2, outL);
+        text('0', 160, 588, { al: 'center', s: 17, c: C.dim, a: outL }); text('0.5', 640, 588, { al: 'center', s: 17, c: C.dim, a: outL }); text('1', 1120, 588, { al: 'center', s: 17, c: C.dim, a: outL });
+        text('predicted probability that the pair binds', 640, 616, { al: 'center', s: 18, c: C.dim, a: outL, it: true });
+        if (reveal > 0) { text('really binds', 1120, 452, { al: 'right', s: 19, c: C.blue, a: reveal, it: true }); text('does not bind', 160, 452, { s: 19, c: C.red, a: reveal, it: true }); }
+      }
+      // the barcode's own labels
+      if (toBar > .5) {
+        var bA = ease((toBar - .5) * 2);
+        text('rank 1 · most likely to bind', BX0, BY - 18, { s: 16, c: C.dim, a: bA, f: SANS });
+        text('rank 1,018 · least likely', BX1, BY - 18, { al: 'right', s: 16, c: C.dim, a: bA, f: SANS });
+      }
+
+      // ── the walk and the curve (scenes 8-9)
+      if (s >= 8) {
+        var X0 = 470, X1 = 1130, Y0 = 600, Y1 = 260;
+        var X = function (r) { return X0 + r * (X1 - X0); }, Y = function (p) { return Y0 - (p - .4) / .6 * (Y0 - Y1); };
+        var g = u(8, 1);
+        line(X0, Y1, X0, Y0, C.dim, 2, g); line(X0, Y0, X1, Y0, C.dim, 2, g);
+        text('recall: share of the 495 binders found so far', (X0 + X1) / 2, Y0 + 24, { al: 'center', s: 16, c: C.dim, a: g, it: true });
+        text('precision', X0, Y1 - 18, { al: 'center', s: 16, c: C.dim, a: g, it: true });
+        [.5, .75, 1].forEach(function (v) { text(v === 1 ? '1' : v.toFixed(2), X0 - 10, Y(v), { al: 'right', s: 14, c: C.dim, a: g }); });
+        var base = POS / NX;
+        line(X0, Y(base), X1, Y(base), C.grey, 1.5, g * .8, [6, 7]);
+        text('guessing ≈ ' + base.toFixed(2), X1, Y(base) - 12, { al: 'right', s: 15, c: C.grey, a: g, it: true });
+        var px = barX(Math.max(1, rk));
+        line(px, BY - 8, px, BY + BH + 8, C.yellow, 2.5, g);
+        var b = cum[Math.max(0, rk)], n = Math.max(1, rk), lx = 80;
+        text('pairs so far', lx, 290, { s: 17, c: C.dim, a: g, f: SANS }); text(String(n), lx, 318, { s: 30, a: g, w: 600, f: SANS });
+        text('binders so far', lx, 368, { s: 17, c: C.dim, a: g, f: SANS }); text(String(b), lx, 396, { s: 30, a: g, w: 600, f: SANS, c: C.blue });
+        text('precision = ' + b + ' / ' + n, lx, 450, { s: 21, a: g, it: true }); text('= ' + (b / n).toFixed(3), lx, 478, { s: 21, a: g, it: true, c: C.yellow });
+        text('recall = ' + b + ' / ' + POS, lx, 524, { s: 21, a: g, it: true }); text('= ' + (b / POS).toFixed(3), lx, 552, { s: 21, a: g, it: true, c: C.yellow });
+        var pts = s === 9 ? binderPts : binderPts.filter(function (p) { return p[0] <= rk; });
+        var fill = s === 9 ? u(9, 1.4, .3) : 0;
+        if (fill > 0 && pts.length) {
+          cx.save(); cx.globalAlpha = .3 * fill; cx.fillStyle = C.blue; cx.beginPath(); cx.moveTo(X(0), Y0); cx.lineTo(X(0), Y(pts[0][2]));
+          pts.forEach(function (p) { cx.lineTo(X(p[1]), Y(p[2])); }); cx.lineTo(X(pts[pts.length - 1][1]), Y0); cx.closePath(); cx.fill(); cx.restore();
+        }
+        if (pts.length) {
+          cx.save(); cx.strokeStyle = C.blue; cx.lineWidth = 3; cx.lineJoin = 'round'; cx.beginPath(); cx.moveTo(X(0), Y(pts[0][2]));
+          pts.forEach(function (p) { cx.lineTo(X(p[1]), Y(p[2])); }); cx.stroke();
+          var tip = pts[pts.length - 1]; cx.fillStyle = C.yellow; cx.beginPath(); cx.arc(X(tip[1]), Y(tip[2]), 6, 0, Math.PI * 2); cx.fill(); cx.restore();
+        }
+        if (s === 8 && rk === firstMiss) ring(barX(firstMiss), BY + BH / 2, 14, 1);
+        if (s === 8 && rk === firstMiss + 1) ring(barX(firstMiss + 1), BY + BH / 2, 14, 1);
+        if (s === 9) {
+          var sc = u(9, 1, 1.6);
+          text('AU-PRC = ' + D.ap.toFixed(3), (X0 + X1) / 2, 420, { al: 'center', s: 42, c: C.yellow, a: sc, w: 500, it: true });
+          text('the average of the 495 precisions', (X0 + X1) / 2, 462, { al: 'center', s: 19, a: sc * .85, it: true });
+        }
+      }
+      finish(s);
+    }
+    function finish(s) {
+      steps.forEach(function (li, i) { li.classList.toggle('cur', i === s); li.classList.toggle('done', i < s); });
+      pos.textContent = 'Step ' + (s + 1) + ' of 10';
+    }
+
+    function frame(now) {
+      if (!playing) return;
+      t += Math.min(.05, (now - last) / 1000); last = now;
+      if (t >= SCENES[SCENES.length - 1]) { t = SCENES[SCENES.length - 1] - .001; stop(); }
+      draw(); if (playing) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (t >= SCENES[SCENES.length - 1] - .01) t = 0; playing = true; last = performance.now(); play.textContent = 'Pause'; play.setAttribute('aria-pressed', 'true'); raf = requestAnimationFrame(frame); }
+    function stop() { playing = false; cancelAnimationFrame(raf); play.textContent = 'Play'; play.setAttribute('aria-pressed', 'false'); }
+    play.addEventListener('click', function () { playing ? stop() : start(); });
+    fig.querySelector('[data-act="replay"]').addEventListener('click', function () { stop(); t = 0; start(); });
+    // a step jumps to its start and plays from there, so the reader sees that step happen
+    steps.forEach(function (li, i) { li.addEventListener('click', function () { stop(); t = SCENES[i]; if (still) { t = SCENES[i + 1] - .01; draw(); } else start(); }); });
+    window.addEventListener('resize', size);
+    fig.classList.add('js');
+    size();
+    if (still) { t = SCENES[SCENES.length - 1] - .001; draw(); return; }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { threshold: .55 });
+      io.observe(cv);
+    }
+    if (document.fonts) document.fonts.ready.then(draw);
+  })();
+</script>
