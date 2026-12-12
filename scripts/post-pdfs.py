@@ -6,11 +6,14 @@ GitHub does this on every push (.github/workflows/publish.yml), so you never hav
   python3 scripts/post-pdfs.py Closures             one published post (the last part of its address), into pdf/
   python3 scripts/post-pdfs.py                      every published post which changed since its last PDF
   python3 scripts/post-pdfs.py --drafts             drafts (`published: false`) instead, into pdf/drafts/
-  python3 scripts/post-pdfs.py --site _site         what GitHub runs: use this built site, and put the PDFs inside it
+  python3 scripts/post-pdfs.py --site _site --live  what GitHub runs: use this built site, and put the PDFs inside it
+
+--live takes unchanged PDFs from the live site instead of printing them again. The site publishes pdf/made.json, which says
+what each PDF was made from, so nothing has to be kept anywhere else and nothing expires.
 
 pdf/ is ignored by git. Needs Chrome and PyMuPDF (pip install pymupdf), and bundler unless you give --site.
 """
-import argparse, contextlib, functools, hashlib, http.server, json, os, re, shutil, subprocess, tempfile, threading
+import argparse, contextlib, functools, hashlib, http.server, json, os, re, shutil, subprocess, tempfile, threading, urllib.request
 from pathlib import Path
 
 import fitz
@@ -75,6 +78,15 @@ def edition(html, name, site, pages):
     return html.replace("</head>", head + "</head>", 1)
 
 
+def live(path):
+    """A file from the live site, or None."""
+    try:
+        with urllib.request.urlopen(f"{SITE}/pdf/{path}", timeout=60) as r:
+            return r.read()
+    except OSError:
+        return None
+
+
 def chrome_print(url, out):
     with tempfile.TemporaryDirectory() as profile:
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-pdf-header-footer", "--generate-pdf-document-outline",
@@ -130,10 +142,13 @@ def main():
     ap.add_argument("--drafts", action="store_true")
     ap.add_argument("--all", action="store_true", help="make them again even if nothing changed")
     ap.add_argument("--site", help="an already built site")
+    ap.add_argument("--live", action="store_true", help="take unchanged PDFs from the live site")
     args = ap.parse_args()
     folder = ROOT / ("pdf/drafts" if args.drafts else "pdf")
     record = folder / ".made.json"             # what each PDF was made from
     made = json.loads(record.read_text()) if record.exists() else {}
+
+    online = json.loads((args.live and live("made.json")) or "{}")
 
     with built_site(args.site, args.drafts) as site:
         # A post dated in the future has no page yet, so it gets no PDF either.
@@ -146,6 +161,11 @@ def main():
         for name in args.posts or names:
             out = folder / f"{name}.pdf"
             mark = fingerprint((site / name / "index.html").read_text(encoding="utf-8"), site)
+            if not args.all and not out.exists() and online.get(name) == mark and (pdf := live(out.name)):
+                folder.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(pdf)
+                made[name] = mark
+                print(f"{name}.pdf: unchanged, from the live site", flush=True)
             if not (out.exists() and made.get(name) == mark) or args.all:
                 pages = make(name, site, server.server_address[1], out)
                 (site / name / "book.html").unlink()
@@ -155,6 +175,9 @@ def main():
             if args.site:
                 (site / "pdf").mkdir(exist_ok=True)
                 shutil.copy(out, site / "pdf" / out.name)
+        if args.site:
+            (site / "pdf").mkdir(exist_ok=True)
+            (site / "pdf/made.json").write_text(json.dumps(made, indent=1, sort_keys=True) + "\n")
 
 
 if __name__ == "__main__":

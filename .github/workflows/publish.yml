@@ -1,7 +1,8 @@
 # Builds the site, makes the PDF of every post, and publishes both together.
 #
-# A post can't go online without its PDF: if one fails, nothing is published and the old site stays up. PDFs are kept
-# between runs, so only new and changed posts are printed. They are part of the published site, not of this repository.
+# A post can't go online without its PDF: if one fails, nothing is published and the old site stays up. Only new and
+# changed posts are printed; the other PDFs are fetched back from the live site, so there is no cache which can expire.
+# The PDFs are part of the published site, not of this repository.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 name: Publish
 
@@ -34,19 +35,12 @@ jobs:
         uses: actions/jekyll-build-pages@v1
       - run: sudo chown -R "$USER" _site
 
-      - name: Bring back the PDFs of the last run
-        uses: actions/cache@v6
-        with:
-          path: pdf
-          key: pdf-${{ github.run_id }}
-          restore-keys: pdf-
-
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
       - run: pip install pymupdf && sudo apt-get install -y fonts-noto-color-emoji
       - name: Make the PDFs of new and changed posts
-        run: python scripts/post-pdfs.py --site _site
+        run: python scripts/post-pdfs.py --site _site --live
 
       - uses: actions/upload-pages-artifact@v5
       - id: deploy
