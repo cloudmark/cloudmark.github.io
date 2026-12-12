@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "EventStore: Reading the Log by Pulling, Pushing and Sharding"
-image: /images/eventstore/logo-small.png
 date: 2026-11-10 00:01:00 +0100
 tags: [eventstore]
 theme: events
@@ -10,7 +9,6 @@ cover: /images/covers/2026-11-10-eventstore-reading.jpg
 cover_alt: "Illustration: A long ribbon of tickets that splits into several parallel lanes; some figures pull tickets towards them with ropes, while a fountain pushes tickets out to others."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
 In the [first post]({{ site.baseurl }}/EventStore-Introducing/) we got Wile's orders into a single, ordered log. A log nobody reads is just an expensive diary, though :smirk:, so this post is all about getting messages *out*. There are two ways, and they differ in one question: who remembers how far a consumer has got? With **pull**, the consumer keeps its own bookmark and asks for the log from any point. With **push**, EventStore keeps the bookmark, delivers over AMQP and resumes after a restart. We will build a consumer for each, work out *exactly* when a message arrives twice, peek at the trick that joins history to live messages without a seam, and finish by splitting one log across several readers.
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples).

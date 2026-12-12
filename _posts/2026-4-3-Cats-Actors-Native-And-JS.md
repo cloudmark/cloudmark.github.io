@@ -2,14 +2,12 @@
 layout: post
 title: "Cats-Actors 2.1.0 Goes Cross-Platform"
 tags: [cats-actors]
-image: /images/cats-actors/logo-small.png
 theme: actors
 summary: "Cats-Actors 2.1.0 runs one actor codebase on the JVM, as a native binary and in the browser. A token races round a ring of actors, then eight monkeys throw bananas right on the page."
 cover: /images/covers/2026-4-3-cats-actors-native-and-js.jpg
 cover_alt: "Illustration: One small figure carrying the same suitcase stepping through three different doorways: a big engine room, a tiny compact capsule, and a frame shaped like a browser window."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
 Imagine writing your actor logic once (typed messages, functional state, the `!` operator, supervision and all) and then deciding on a whim whether it runs as a JVM service, a self-contained native binary, or a live interactive app in your browser. No rewrites, no ports, no platform-specific glue. Just one codebase. Cats-Actors can do that now, and in this post we are going to have some fun with it. We will throw a token around a ring of actors on both JVM and Scala Native, and then (because why not) we will drop eight monkey actors into a banana-throwing arena right here inside this page. Real actors. Real messages. Running in your browser.
 
 ## Setting Up Your Project

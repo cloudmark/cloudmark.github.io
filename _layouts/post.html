@@ -26,6 +26,11 @@ layout: default
             · <a class="series-link" href="#series">{{ site.data.series[series_key].label | remove: " series" }}, part {{ part }} of {{ series.size }}</a>
           {% endif %}
         </div>
+        {%- comment -%} GitHub makes a PDF for every post (.github/workflows/publish.yml). In a local preview without one, the button opens the print dialog. {%- endcomment %}
+        {% assign pdf_name = page.url | remove: "/" | append: ".pdf" %}
+        {% assign pdf_path = "/pdf/" | append: pdf_name %}{% assign pdf = site.static_files | where: "path", pdf_path | first %}
+        {% if page.published == false %}{% assign pdf_path = "/pdf/drafts/" | append: pdf_name %}{% assign pdf = site.static_files | where: "path", pdf_path | first %}{% endif %}
+        {% if pdf or jekyll.environment == "production" %}<a class="pdf-btn" href="{{ site.baseurl }}{{ pdf_path }}" download="{{ page.title | strip | replace: ': ', ' - ' | replace: '/', '-' | remove: '?' | escape }}.pdf">{% include download.html %}Download PDF</a>{% else %}<button class="pdf-btn" type="button" onclick="window.print()">{% include download.html %}Save as PDF</button>{% endif %}
       </div>
       {% if theme %}
       <aside class="part-of">

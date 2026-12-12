@@ -2,14 +2,12 @@
 layout: post
 title: Typed Actors in Action - Exploring Cats-Actors with Alice and Bob
 tags: [cats-actors]
-image: /images/cats-actors/logo-small.png
 theme: actors
 summary: "Alice sends Bob money through wallet actors and a transaction actor, built with the typed actors in Cats-Actors 2.0. Messages are checked at compile time, so fewer mistakes are left waiting for runtime."
 cover: /images/covers/2024-6-27-cats-actors-in-the-wild.jpg
 cover_alt: "Illustration: Two figures in two small wallet-shaped houses exchanging glowing coins through mail slots, letters and coins flying between them."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/cats-actors/transaction-2.png"/>
 Today marks an exciting milestone with the release of Cats-Actors 2.0.0-RC1. This version introduces typed actors, a feature that the community has eagerly awaited. To showcase this new capability, we'll walk through a classic example of handling wallet transactions between two users, Alice and Bob.
 So, sit back and relax as we explore how Alice sends money to Bob using typed actors in Cats-Actors. 
 

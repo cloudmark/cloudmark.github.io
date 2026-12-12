@@ -1,14 +1,12 @@
 ---
 layout: post
 title: Higher Order Functions in Practice 
-image: /images/lambda.jpg
 theme: fp
 summary: "Summing integers, cubes and factorials starts as three near-identical functions. A higher order function folds them into one, showing how JavaScript's first-class functions simplify everyday code."
 cover: /images/covers/2016-1-5-higher-order-functions.jpg
 cover_alt: "Illustration: A giant hand feeding a small machine into a bigger machine, which then stamps out shapes on a conveyor; machines that take machines as parts, small figures operating levers."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/lambda.jpg"/>
 One of the best features that Javascript has to offer is that it treats functions as **first class** citizens.  In fact one could argue (without causing a huge flame war) that Javascript is to date, one of the most widespread functional language.  In this post I will explain what a higher order function is and illustrate how we can make use of higher order functions to simplify our code. 
 
 ## Summing things up! 

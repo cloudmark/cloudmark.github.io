@@ -1,14 +1,12 @@
 ---
 layout: post
 title: Houses, Arrays and Higher Order Functions
-image: /images/home.png
 theme: fp
 summary: "Filter, map and reduce, put to work on a dataset of house listings. Four-bedroom houses in Cambria or the average listing price take a few composed functions, and maybe turn up a dream home."
 cover: /images/covers/2016-1-16-higher-order-functions-on-arrays.jpg
 cover_alt: "Illustration: A street of small colourful houses on a conveyor belt; one figure sifts some houses through a giant sieve, another repaints each house as it passes, and a third gathers them all into one big house."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/home.png"/>
 In the previous post we made use of higher order functions to generalise the __summation__ function.   Using HOFs we managed to implement a solution that was much simpler - 
 _as defined by Rich Hickey over [here](http://www.infoq.com/presentations/Simple-Made-Easy)_ - 
 than its iterative (and less evolved) cousin. In this post we are going to apply the same technique on arrays and apply this on a dataset of house prices. 

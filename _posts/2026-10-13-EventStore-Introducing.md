@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "EventStore: One Ordered Log for Everything"
-image: /images/eventstore/logo-small.png
 date: 2026-10-13 00:01:00 +0200
 tags: [eventstore]
 theme: events
@@ -10,7 +9,6 @@ cover: /images/covers/2026-10-13-eventstore-introducing.jpg
 cover_alt: "Illustration: One long ordered ribbon of tickets flowing out of a single typewriter operated by one writer, while many small figures read along the ribbon from both sides."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
 Every system I have worked on eventually grows the same bit of plumbing. Something happens, an order is placed or a payment clears, and three other services need to know about it. Version one is a queue per consumer. Version two adds a table so a consumer that was down can catch up. Version three adds an ordering column, a "last processed" pointer per consumer, and a script that someone runs when the pointer and the table disagree :grimacing:. After building that plumbing one time too many, I wanted it done once, properly, and today [EventStore](https://github.com/fifteen02/eventstore) is open source :tada:! In this blog post I will introduce the idea behind it, show you how messages get in, what that costs, and be very precise about the guarantee you get. It is the first of three posts: the next one covers reading the log, and the last one turns the log into state and runs it in production.
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples).

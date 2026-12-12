@@ -2,14 +2,12 @@
 layout: post
 title: A Logic Circuit Simulator with Cats-Actors
 tags: [cats-actors]
-image: /images/cats-actors/logo-small.png
 theme: actors
 summary: "A logic circuit simulator for ACME's space-cat motherboards, where every wire and gate is an actor. Building up from AND gates to adders and demultiplexers shows functional programming and actors working together."
 cover: /images/covers/2024-6-14-cats-actors.jpg
 cover_alt: "Illustration: A giant circuit board landscape where every logic gate is a little house with a figure inside, passing glowing signals out of the windows along the copper roads."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
 Functional programming and the actor model are two powerful paradigms in modern software development. They might seem like they're in opposition, but in reality, they complement each other beautifully. Scala, as a versatile language, allows multiple paradigms to coexist, and Cats-Actors, a functional programming-based actor system, exemplifies this harmony. Cats-Actors is a reimagining of the actor paradigm model married with the functional paradigm.
 
 Imagine you're working at ACME Inc., where your task is to create a logic circuit verifier to ensure the reliability of their motherboards. These motherboards will be used in a mission to launch cats into space, and no one wants these feline astronauts to be at risk. You've been tasked with developing a logic circuit simulator that accounts for the internal delays of digital circuits, ensuring that all signals stabilize on each clock tick. We certainly don’t want a motherboard with AND gates still transitioning when it’s time to read the values. So, gear up, and let's embark on this Cats-Actors adventure to build a robust logic circuit simulator and ensure those kittens have a safe sendoff!

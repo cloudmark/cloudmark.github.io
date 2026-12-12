@@ -2,14 +2,13 @@
 layout: post
 title: Language Detection using N-Grams - Part II
 tags: [language-detection]
-image: /images/language/language-impl.png
 theme: ml
 summary: "A working n-gram language detector in Node, trained on the Universal Declaration of Human Rights in several languages. It scores a sentence against each language profile and can tell English from Maltese."
 cover: /images/covers/2016-4-09-language-detection-implemenation.jpg
 cover_alt: "Illustration: Small figures pouring beads from piles of open books into tall stacks of patterned jars, then another figure weighing a single bead necklace on a giant balance scale against the jars."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/language/language-impl.png"/> In our previous post we have described the general process of training an N-Gram language detector.  If you have not yet read the post describing the general technique I suggest that you have a look at [that]({{ site.baseurl }}/Language-Detection/) first.  In this post we will go through the implementation details and creation of a simple language detector using Node.  To keep this post concise I will set the language detection parameters - _top n-grams to select_ and _n-gram length_ - manually.  In a future post I will show you how to optimise the selection of these parameters by splitting the dataset into three parts; _training_, _validation_ and _test_.   
+In our previous post we have described the general process of training an N-Gram language detector.  If you have not yet read the post describing the general technique I suggest that you have a look at [that]({{ site.baseurl }}/Language-Detection/) first.  In this post we will go through the implementation details and creation of a simple language detector using Node.  To keep this post concise I will set the language detection parameters - _top n-grams to select_ and _n-gram length_ - manually.  In a future post I will show you how to optimise the selection of these parameters by splitting the dataset into three parts; _training_, _validation_ and _test_.   
 
 ## Language Profiles
 One of the most important parts of an N-Gram language detector is the creation of language profiles. For this we need some sample text in each language we want to detect.  There are many datasets out there which can be used for this purpose, but for this post we will use the Universal Declaration of Human Rights Database since i) it has been translated into over 460 different languages and dialects and ii) it's free.

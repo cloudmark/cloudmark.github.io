@@ -1,14 +1,12 @@
 ---
 layout: post
 title: Why Kubernetes? Google Cloud Event Follow-up 
-image: /images/googlecloudevent/google-cloud-logo.jpg
 theme: infra
 summary: "Why we moved to Kubernetes, from my talk at the first Google Cloud Event in Malta. Reactive microservices need scheduling, scaling, rolling updates and supervision, and Kubernetes handles all four."
 cover: /images/covers/2019-04-19-google-cloud-event.jpg
 cover_alt: "Illustration: A speaker on a small stage in front of an audience, while behind them giant cranes lift stacked containers up into a big soft cloud."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/googlecloudevent/event.jpg"/>
 This April Google organised the first Google Cloud Event here in Malta.  During that event I presented our reasons, as a company, for moving to Kubernetes. Many have reached out after the presentation to discuss further and some suggested publishing our motivations online for reference.  So here I am typing away :grimacing:!   
 
 ## Cathedrals vs Baazars

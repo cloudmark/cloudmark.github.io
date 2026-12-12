@@ -1,14 +1,13 @@
 ---
 layout: post
 title: Node Management in GKE
-image: /images/gke/gke.png
 theme: infra
 summary: "What happens to your pods when GKE upgrades its nodes, from our Google Cloud Summit talk in Milan. Three takeaways keep disruptions small: redundancy, protection and giving Kubernetes insight through probes."
 cover: /images/covers/2019-06-28-node-management-in-gke.jpg
 cover_alt: "Illustration: A greenhouse of server racks growing like plants, tended by small gardeners; one plant wilts and a gentle robotic arm replants a fresh one by itself."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/gke/gke.png"/> It's been one heck of a week! I'm back from the Google Cloud Summit in Milan - #GoogleCloudSummit - where Mattia (@mattiagnd) and I spoke about _Node management in GKE_.  In this blog I would like to take some points discussed in that presentation and really outline some key takeaways; specifically what happens during an upgrade and what steps we (as clients of GKE) can take in order to manage disruptions.
+It's been one heck of a week! I'm back from the Google Cloud Summit in Milan - #GoogleCloudSummit - where Mattia (@mattiagnd) and I spoke about _Node management in GKE_.  In this blog I would like to take some points discussed in that presentation and really outline some key takeaways; specifically what happens during an upgrade and what steps we (as clients of GKE) can take in order to manage disruptions.
 
 ## Managing the fleet - GKE Upgrades
 One thing I'm really proud of at Suprnation is the fact that for the past three years we had very few crashes.  Even more impressive is the fact that our systems auto-recovered from such crashes.  Such an outcome is the result of an earlier decision to go reactive - see the [reactive manifesto](https://www.reactivemanifesto.org/) - and the "let it crash" philosophy ingrained throughout our system.

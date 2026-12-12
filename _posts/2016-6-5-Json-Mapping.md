@@ -1,14 +1,13 @@
 ---
 layout: post
 title: TypeScript Json Mapper
-image: /images/types/typescript.jpg
 theme: web
 summary: "JSON rarely arrives in camelCase, so it cannot simply be cast onto a TypeScript class. A generic mapper driven by decorators does the conversion, handles arrays, and plugs into the AngularJS http service."
 cover: /images/covers/2016-6-5-json-mapping.jpg
 cover_alt: "Illustration: Loose floating curly-brace shaped clouds of data being poured by giant hands into neat moulds, which turn out tidy little statues of different shapes."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/types/typescript.jpg"/> One of the advantages of using TypeScript is that it augments ES6 with type information and annotations.  When using JSON, data might not be represented using _camelCase_ notation and hence one cannot simply typecast a JSON object directly onto a TypeScript "typed" object.  Traditionally one would solve this problem by creating custom mappers for all the data objects. In this post we will create a generic custom mapper which automates this process by using declarative annotations on Typescript objects.  Finally we will package this custom mapper in a class which can be used directly from Angular to handle conversion of JSON objects to "typed" objects.  
+One of the advantages of using TypeScript is that it augments ES6 with type information and annotations.  When using JSON, data might not be represented using _camelCase_ notation and hence one cannot simply typecast a JSON object directly onto a TypeScript "typed" object.  Traditionally one would solve this problem by creating custom mappers for all the data objects. In this post we will create a generic custom mapper which automates this process by using declarative annotations on Typescript objects.  Finally we will package this custom mapper in a class which can be used directly from Angular to handle conversion of JSON objects to "typed" objects.  
 
 ##  Ceci n’est pas une pipe
 

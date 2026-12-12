@@ -1,14 +1,12 @@
 ---
 layout: post
 title: Computation Context - Walk the Line
-image: /images/context/tight.png
 theme: fp
 summary: "Pierre the tightrope walker and his birds, simulated with exceptions, nulls and finally an Option. Functional programming turns out to be more than a refactor: a computation context gives you honest types and safe sequencing."
 cover: /images/covers/2019-02-03-computational-context.jpg
 cover_alt: "Illustration: A tightrope walker crossing between two cliffs, balancing a long pole with a different little box world hanging from each end: a small cloud, an empty box, a stack of cards."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/context/tight.jpg"/>
 One question which often crops up when mentioning Functional Programming (FP) is "But what's the point of using FP? Why would I change from an Imperative Programming (IP) paradigm to FP if both solve the same class of problems?".  To the uninitiated FP represents a surface level refactor to use "newer methods" such as `map`, `flatMap` and `filter` with a sprinkle of classes such as `Option(al)` and `Either` but obviously this is not the case.  
 
 Hopefully by this post I will motivate the move from IP to FP by going through the concept of computational context.  To illustrate this concept I will use the **Walk the Line** example presented in [Learn You A Haskell For Greater Good!](http://learnyouahaskell.com/a-fistful-of-monads#walk-the-line).  

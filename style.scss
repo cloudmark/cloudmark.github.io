@@ -477,3 +477,5 @@ h1.pt { font: 700 44px/1.1 var(--read); letter-spacing: -.035em; margin: 18px 0 
 
 // Editorial redesign (see _sass/_editorial.scss). Remove this line to go back.
 @import "editorial";
+// Print and "Save as PDF" (see _sass/_print.scss).
+@import "print";

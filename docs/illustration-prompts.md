@@ -99,6 +99,7 @@ Referenced by number in the image list (`B4` means style B with palette 4).
 2. Resize to 1800px wide and save as JPEG (quality about 82) in `images/covers/`, named after the post file, lower-case, spaces as hyphens: `2016-8-20-decision-trees.jpg`. Theme images are `theme-<key>.jpg`.
    `sips -Z 1800 -s format jpeg -s formatOptions 82 in.jpeg --out images/covers/<name>.jpg`
 3. In the post's front matter add `cover: /images/covers/<name>.jpg` and a `cover_alt:` describing the picture. Theme images go in `_data/themes.yml` as `cover:`.
+4. Make the 300 dpi version which the PDFs use: `swift scripts/print-covers.swift`.
 
 ## Every image
 

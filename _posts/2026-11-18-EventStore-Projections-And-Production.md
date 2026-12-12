@@ -1,7 +1,6 @@
 ---
 layout: post
 title: "EventStore: From Log to State, and Into Production"
-image: /images/eventstore/logo-small.png
 date: 2026-11-18 00:01:00 +0100
 tags: [eventstore]
 theme: events
@@ -10,7 +9,6 @@ cover: /images/covers/2026-11-18-eventstore-projections-and-production.jpg
 cover_alt: "Illustration: Small figures folding a long ribbon of tickets into a neat little building, which then glows lit up inside a busy city at night."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/eventstore/logo-small.png"/>
 In the [first post]({{ site.baseurl }}/EventStore-Introducing/) we built a single ordered log, and in the [second]({{ site.baseurl }}/EventStore-Reading/) we read it every way we could. Sooner or later, though, somebody asks a question about *all* the messages at once. ACME's sales team wants a dashboard showing, for every customer, how many orders they placed, how many they cancelled and how much they actually spent (Wile E. Coyote is, unsurprisingly, top of the chart). Nobody stores that number; it is *derived* from the log. In this final post we will build a projection that folds the log into exactly that state, crash it with `kill -9` and check it lands on the right numbers, serve it to every dashboard that asks, and then cover what it takes to run the whole thing in production.
 
 > For a complete listing of all code samples and to clone the project, visit the [GitHub repository](https://github.com/fifteen02/eventstore/tree/main/samples/07-projection).

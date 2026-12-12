@@ -1,14 +1,13 @@
 ---
 layout: post
 title: Angular 2 - Define Routes Dynamically using UIRouter
-image: /images/ui-router/angular2.png
 theme: web
 summary: "Angular routes are usually fixed at configuration time, which hurts when every language has its own URLs. UIRouter can declare states on the fly from a CMS sitemap, giving fully multilingual routes."
 cover: /images/covers/2017-04-04-multilingual-routing.jpg
 cover_alt: "Illustration: A playful city crossroads where signposts rotate and rearrange themselves as figures speaking with different coloured speech bubbles walk through."
 ---
 
-<img class="title" src="{{ site.baseurl}}/images/ui-router/angular2.png"/> A router is a software component responsible for creating, activating, deactivating and destroying component sub-trees. A specific subset of components selected at a certain point in time is called a _router state_ and hence one can think of a router as  a software component which synchronises the router state with what the user sees on screen (my tongue hurts!).  All possible router states are configured statically at configuration time.  At this stage a URL pattern is supplied to the router together with a declaration of the desired router state.  This approach works for the majority of cases however there are times when we would like to specify the URL pattern associated with a state declaration at runtime rather than statically.  Supporting multilingual routes is one such example.  
+A router is a software component responsible for creating, activating, deactivating and destroying component sub-trees. A specific subset of components selected at a certain point in time is called a _router state_ and hence one can think of a router as  a software component which synchronises the router state with what the user sees on screen (my tongue hurts!).  All possible router states are configured statically at configuration time.  At this stage a URL pattern is supplied to the router together with a declaration of the desired router state.  This approach works for the majority of cases however there are times when we would like to specify the URL pattern associated with a state declaration at runtime rather than statically.  Supporting multilingual routes is one such example.  
 
 
 ##  Router Configuration and Navigation Management

@@ -1,14 +1,12 @@
 ---
 layout: post
 title: Lambda Calculus is Dead! Long live Lambda Calculus!
-image: /images/lambda/haskell.png
 theme: fp
 summary: "Lambda calculus is usually shown off with numbers and recursion. Here it goes to work on an everyday CMS problem instead: finding every URL for the sitemap, and each page's alternate language URLs."
 cover: /images/covers/2018-03-05-lambda-calculus.jpg
 cover_alt: "Illustration: Small figures building a tall tower and a bridge entirely out of identical small arch-shaped blocks, the tower spiralling up into the sky and repeating itself."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/lambda/haskell.png"/>  
 Introduced by Alonzo Church in the 1930s, $\lambda$-calculus can be considered as the smallest computation programming language of the world. Reading through the various tutorials one can find various examples which showcase its universality; addition, conditional operators, equality and inequality and recursion.  One thing which always intrigued me is how applicable is $\lambda$-calculus to everyday problems such as finding the set of URLs in a sitemap or a set of alternate language urls? _The question is obviously rhetorical since we know that $\lambda$-calculus is Turing complete!_ Can we model a "modern" problem in terms of $\lambda$-calculus and will such a problem still feel natural? The answer is yes! In this post we are going to apply $\lambda$-calculus in an SEO domain, specifically to construct a Sitemap and to find the hreflang for a language. 
 
 ## $\lambda$-Calculus
@@ -191,11 +189,28 @@ $$
 ## Expression Tree
 Starting with a $\lambda$-expression at the root, one can visualise all the reduction steps leading to the normalised expression in a tree.  As an example let us consider how the reduction sequence for $(\lambda \textit{lang}.  \textit{lang}) \texttt{en}$ can be represented.
 
-<img class="step minimal" style="width: 280px"  src="{{ site.baseurl }}/images/lambda/1.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.\textit{lang})\texttt{en}$</span>
+  <ul>
+    <li><span class="e">$\textit{lang}[\texttt{en}|\textit{lang}]$</span><span class="n">$\texttt{en}$</span></li>
+  </ul></li>
+</ul>
+</div>
 
 A more complex example would be the following
 
-<img class="step minimal" style="width: 450px"  src="{{ site.baseurl }}/images/lambda/2.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))\texttt{en}\ \texttt{lobby}$</span>
+  <ul>
+    <li><span class="e">$\lambda \textit{slug}.\textit{lang}\ \textit{slug}\ \texttt{lobby}[\texttt{en}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{en}\ \textit{slug})\texttt{lobby}$</span>
+    <ul>
+      <li><span class="e">$(\lambda \textit{slug}.\texttt{en}\ \textit{slug})\texttt{lobby}[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 In general, the generic $\lambda-$expression  
 
@@ -207,7 +222,20 @@ $$
 
 can be represented as follows
 
-<img class="step minimal" style="width: 550px"  src="{{ site.baseurl }}/images/lambda/3.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda n_1\lambda n_2\lambda n_3\ldots \lambda n_k\cdot n_1n_2n_3\ldots n_k)c_1c_2c_3\ldots c_k$</span>
+  <ul>
+    <li><span class="e">$(\lambda n_2\lambda n_3\ldots \lambda n_k\cdot n_1n_2n_3\ldots n_k)c_2c_3\ldots c_k[c_1|n_1]$</span><span class="n">$(\lambda n_2\lambda n_3\ldots \lambda n_k\cdot c_1n_2n_3\ldots n_k)c_2c_3\ldots c_k$</span>
+    <ul>
+      <li><span class="e">$(\lambda n_2\lambda n_3\ldots \lambda n_k\cdot c_1n_2n_3\ldots n_k)c_3\ldots c_k[c_2|n_2]$</span><span class="n">$(\lambda n_3\ldots \lambda n_k\cdot c_1c_2n_3\ldots n_k)c_3\ldots c_k$</span>
+      <ul>
+        <li><span class="e">$\ldots$</span><span class="n">$c_1c_2c_3\ldots c_k$</span></li>
+      </ul></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 Notation-wise we will use $\psi((\lambda n_1\ldots\lambda n_{k} \cdot n_1\ldots n_{k})c_1\ldots c_{k})$ or $\psi(\omega(c_1\ldots c_{k}))$ to refer to the sequence of reductions i.e.  expression tree.   
 
@@ -224,11 +252,59 @@ $$
 You can think of $\mathcal{C}\_{k}$ as the type for variable $c_{k}$.  As an example let us consider the expression $((\lambda \textit{lang}.  (\lambda \textit{slug}.  \textit{lang}\ \textit{slug}))c_1c_2$.  Where $c_1 \in \\{ \texttt{en}, \texttt{fi} \\}$ and $c_2 \in \\{ \texttt{lobby} \\}$.  The reduction set $\mathcal{RS}$ would contain two trees
 
 
-<img class="step minimal" style="width: 700px"  src="{{ site.baseurl }}/images/lambda/4.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))\texttt{en}\ \texttt{lobby}$</span>
+  <ul>
+    <li><span class="e">$\lambda \textit{slug}.\textit{lang}\ \textit{slug}\ \texttt{lobby}[\texttt{en}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{en}\ \textit{slug})\texttt{lobby}$</span>
+    <ul>
+      <li><span class="e">$\texttt{en}\ \textit{slug}[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}$</span></li>
+    </ul></li>
+  </ul></li>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))\texttt{fi}\ \texttt{lobby}$</span>
+  <ul>
+    <li><span class="e">$\lambda \textit{slug}.\textit{lang}\ \textit{slug}\ \texttt{lobby}[\texttt{fi}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{fi}\ \textit{slug})\texttt{lobby}$</span>
+    <ul>
+      <li><span class="e">$\texttt{fi}\ \textit{slug}[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{fi}\ \texttt{lobby}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 If $c_1 \in \\{\texttt{e}, \texttt{f}\\}$ and $c_2 \in \\{\texttt{l}, \texttt{g}\\}$ the reduction set $\mathcal{RS}$ would contain four trees
 
-<img class="step minimal" style="width: 700px"  src="{{ site.baseurl }}/images/lambda/5.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda r.(\lambda s.r\ s))\texttt{e}\ \texttt{l}$</span>
+  <ul>
+    <li><span class="e">$\lambda s.r\ s\ \texttt{l}[\texttt{e}|r]$</span><span class="n">$(\lambda s.\texttt{e}\ s)\texttt{l}$</span>
+    <ul>
+      <li><span class="e">$\texttt{e}\ s[\texttt{l}|s]$</span><span class="n">$\texttt{e}\ \texttt{l}$</span></li>
+    </ul></li>
+  </ul></li>
+  <li><span class="n">$(\lambda r.(\lambda s.r\ s))\texttt{f}\ \texttt{l}$</span>
+  <ul>
+    <li><span class="e">$\lambda s.r\ s\ \texttt{l}[\texttt{f}|r]$</span><span class="n">$(\lambda s.\texttt{f}\ s)\texttt{l}$</span>
+    <ul>
+      <li><span class="e">$\texttt{f}\ s[\texttt{l}|s]$</span><span class="n">$\texttt{f}\ \texttt{l}$</span></li>
+    </ul></li>
+  </ul></li>
+  <li><span class="n">$(\lambda r.(\lambda s.r\ s))\texttt{e}\ \texttt{g}$</span>
+  <ul>
+    <li><span class="e">$\lambda s.r\ s\ \texttt{g}[\texttt{e}|r]$</span><span class="n">$(\lambda s.\texttt{e}\ s)\texttt{g}$</span>
+    <ul>
+      <li><span class="e">$\texttt{e}\ s[\texttt{g}|s]$</span><span class="n">$\texttt{e}\ \texttt{g}$</span></li>
+    </ul></li>
+  </ul></li>
+  <li><span class="n">$(\lambda r.(\lambda s.r\ s))\texttt{f}\ \texttt{g}$</span>
+  <ul>
+    <li><span class="e">$\lambda s.r\ s\ \texttt{g}[\texttt{f}|r]$</span><span class="n">$(\lambda s.\texttt{f}\ s)\texttt{g}$</span>
+    <ul>
+      <li><span class="e">$\texttt{f}\ s[\texttt{g}|s]$</span><span class="n">$\texttt{f}\ \texttt{g}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 Given that each expression tree has only one reduction sequence to normalisation we will merge all expression trees in a single tree by omitting the context.  As an example let us consider the $\lambda-$expression set 
 
@@ -242,7 +318,23 @@ where $c_1 \in \\{ \texttt{en},\texttt{fi}\\}$ and $c_2 \in \\{ \texttt{lobby}, 
 
 The expression set can be represented as 
 
-<img class="step minimal" style="width: 700px"  src="{{ site.baseurl }}/images/lambda/6.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{en}\ \textit{slug})$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{games}$</span></li>
+    </ul></li>
+    <li><span class="e">$\beta[\texttt{fi}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{fi}\ \textit{slug})$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{fi}\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$\texttt{fi}\ \texttt{games}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 It is important to note that an _expression set_ tree is just a _visualisation aide_.  Mentally, one should always expand each node in the tree to the set of $\lambda-$expressions.  At each level the set of $\lambda-$expressions being represented can be found by mapping all descendant leaf-nodes using $\omega(c_1c_2\ldots c_{k})$ defined in the previous section.  As an example the root node in the expression set $\lambda \textit{l}.\lambda \textit{s}.\textit{l}\ \textit{s}$ has four descendant leaf nodes
 
@@ -267,15 +359,47 @@ $$
 ### Free/Bound/Partial Reduction Sets
 Leaf nodes in a reduction set represent normalised expressions.  If **all** leaf expressions (normalised expressions) are bound expressions we say that the reduction set is a _bound reduction set_.  The example below illustrates a bound reduction set.
 
-<img class="step minimal" style="width: 350px"  src="{{ site.baseurl }}/images/lambda/7.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.\texttt{en}\ \textit{slug})$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{games}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 If **some** normalised expressions are bound we say that the reduction set is a _partial reduction set_.  The example below illustrates a partial reduction set.
 
-<img class="step minimal" style="width: 370px"  src="{{ site.baseurl }}/images/lambda/8.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda n_1.(\lambda \textit{slug}.n_1\ \textit{slug}))$</span>
+  <ul>
+    <li><span class="e">$\beta[n_1|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.n_1\ \textit{slug})$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$n_1\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$n_1\ \texttt{games}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 If **no** normalised expressions are bound  - that is all leaf expressions are free - we say that the reduction set is a _free reduction set_.  The example below illustrates a free reduction set.
 
-<img class="step minimal" style="width: 290px"  src="{{ site.baseurl }}/images/lambda/9.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$(\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug}))$</span>
+  <ul>
+    <li><span class="e">$\beta[n_1|\textit{lang}]$</span><span class="n">$(\lambda \textit{slug}.n_1\ \textit{slug})$</span>
+    <ul>
+      <li><span class="e">$\beta[n_2|\textit{slug}]$</span><span class="n">$n_1\ n_2$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 ## Serialisation and de-serialisation
 ### Serialisation
@@ -519,7 +643,23 @@ $$
 
 where $c_1 \in \\{\texttt{en}, \texttt{fi}\\}$ and $c_2 \in \\{\texttt{lobby}, \texttt{games}\\}$.
 
-<img class="step minimal" style="width: 700px"  src="{{ site.baseurl }}/images/lambda/10.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug})$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|\textit{lang}]$</span><span class="n">$\lambda \textit{slug}.\texttt{en}\ \textit{slug}$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}^\dagger$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{games}$</span></li>
+    </ul></li>
+    <li><span class="e">$\beta[\texttt{fi}|\textit{lang}]$</span><span class="n">$\lambda \textit{slug}.\texttt{fi}\ \textit{slug}$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{fi}\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\texttt{games}|\textit{slug}]$</span><span class="n">$\texttt{fi}\ \texttt{games}$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 The normalised reduction for the node with the $\dagger$ symbol is $\texttt{en}\ \texttt{lobby}$.  In order to retrieve similar nodes one needs to substitute `constants` with free variables.  Such a substitution marginalises all constant values for the given variable $c_{k}$ making such a variable (in the context) irrelevant to the search.  For instance in order to find similar $\texttt{lobby}$ expression trees, we retain the bound $\texttt{lobby}$ constant and replace the $\texttt{en}$ value with the free variable $\ast$.  Searching for the expression tree $\psi(\lambda \textit{lang}.  (\lambda \textit{slug}.  \textit{lang}\ \textit{slug})\ast\ \texttt{lobby})$ will yield
 
@@ -651,7 +791,22 @@ $$
 where $lang \in \\{\texttt{en},\ \varnothing\\}$ and $slug \in \\{\texttt{lobby},\ \varnothing\\}$.
 
 
-<img class="step minimal" style="width: 400px"  src="{{ site.baseurl }}/images/lambda/11.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$\lambda \textit{lang}.(\lambda \textit{slug}.\textit{lang}\ \textit{slug})$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|\textit{lang}]$</span><span class="n">$\lambda \textit{slug}.\texttt{en}\ \textit{slug}$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{lobby}|\textit{slug}]$</span><span class="n">$\texttt{en}\ \texttt{lobby}$</span></li>
+      <li><span class="e">$\beta[\varnothing|\textit{slug}]$</span><span class="n">$\texttt{en}\ \varnothing^\dagger$</span></li>
+    </ul></li>
+    <li><span class="e">$\beta[\varnothing|\textit{lang}]$</span><span class="n">$\lambda \textit{slug}.\varnothing\ \textit{slug}$</span>
+    <ul>
+      <li><span class="e">$\beta[\varnothing|\textit{slug}]$</span><span class="n">$\varnothing\ \varnothing$</span></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 $$
 \begin{eqnarray*}
@@ -724,7 +879,24 @@ $$
 
 where $c_{1}=\textit{lang}$, $c_{2} \in \\{ \texttt{slots}, \varnothing \\}$ and $c_{3}=\textit{slug}$.  
 
-<img class="step minimal" style="width: 350px"  src="{{ site.baseurl }}/images/lambda/12.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$\lambda n_1\lambda n_2\lambda n_3\cdot n_1n_2n_3$</span>
+  <ul>
+    <li><span class="e">$\beta[\textit{lang}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \textit{lang}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \textit{lang}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\textit{slug}|n_3]$</span><span class="n">$\textit{lang}\ \texttt{slots}\ \textit{slug}$</span></li>
+      </ul></li>
+      <li><span class="e">$\beta[\varnothing|n_2]$</span><span class="n">$\lambda n_3\cdot \textit{lang}\ \varnothing\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\varnothing|n_3]$</span><span class="n">$\textit{lang}\ \varnothing\ \varnothing$</span></li>
+      </ul></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 Such an expression set is a partial expression set and needs to be bound in order to retrieve a site's sitemap. Recall from earlier that free variables represent a marginalisation of `constants` for a particular type $\mathcal{C}\_{k}$.  In this case _lang_ represents a marginalisation of all constants of type $\mathcal{C}\_{lang}$ and $\textit{slug}$ represents a marginalisation of all constants of type $\mathcal{C}\_{slug}$.  Resolvers provide a means of finding the set of `constants` $c\_{k}$ for a type $\mathcal{C}\_{k}$ when $c\_{k}$ is a _free variable_. 
 
@@ -770,7 +942,29 @@ $$
 
 results in the bound expression set $\mathcal{RS}$.  
 
-<img class="step minimal" style="width: 700px"  src="{{ site.baseurl }}/images/lambda/13.png"/>
+<div class="tree">
+<ul>
+  <li><span class="n">$\lambda n_1\lambda n_2\lambda n_3\cdot n_1n_2n_3$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{en}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{en}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{gonzo}$</span></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{starburst}$</span></li>
+      </ul></li>
+    </ul></li>
+    <li><span class="e">$\beta[\texttt{fi}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{fi}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{fi}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{gonzo}$</span></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{starburst}$</span></li>
+      </ul></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 We omitted $\varnothing$ for simplicity but there exist expression tree including $\varnothing$ in the expression set $\mathcal{RS}$ namely: 
 
@@ -791,7 +985,41 @@ Having constructed the bound expression set we will now tackle the problem of se
 ### Getting all the paths of the site for sitemap
 Having constructed the bound expression set we can obtain the set of URLs by  passing each normalised expression through an internationalisation serialisation function $f_{int}$.  For visualisation purposes, we shall display the serialised form after passing it through the serialisation function handling internationalisation $f_{int}$ below the node.  Due to space limitations, we shall omit drawing the $\varnothing$ nodes.
 
-<img class="step minimal" style="width: 750px"  src="{{ site.baseurl }}/images/lambda/14.png"/>
+<div class="tree small">
+<ul>
+  <li><span class="n">$\lambda n_1\lambda n_2\lambda n_3\cdot n_1n_2n_3$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{en}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{en}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{gonzo}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/en/slots/gonzo/}$</span></li>
+        </ul></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{starburst}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/en/slots/starburst/}$</span></li>
+        </ul></li>
+      </ul></li>
+    </ul></li>
+    <li><span class="e">$\beta[\texttt{fi}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{fi}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{fi}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{gonzo}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/fi/kolikkopelit/gonzofi/}$</span></li>
+        </ul></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{starburst}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/fi/kolikkopelit/starburstfi/}$</span></li>
+        </ul></li>
+      </ul></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 Since some paths might not be desired in the final list of URLs (sitemap) we will filter some deserialised URLs by passing them through a predicate $p$. Such a predicate needs to be based on the value of the variable $c_{k}$ present in the context.  As an example the predicate $p(c) \rightarrow c_{1} \ne \texttt{en}$ will filter the serialised set 
 
@@ -820,7 +1048,41 @@ Given a bound expression set $\mathcal{RS}$ how does one find all alternate URLs
 
 As an example, let us assume that a client requested the page `/fi/kolikkopelit/gonzofi/` annotated with $^\dagger$ below.
 
-<img class="step minimal" style="width: 750px"  src="{{ site.baseurl }}/images/lambda/15.png"/>
+<div class="tree small">
+<ul>
+  <li><span class="n">$\lambda n_1\lambda n_2\lambda n_3\cdot n_1n_2n_3$</span>
+  <ul>
+    <li><span class="e">$\beta[\texttt{en}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{en}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{en}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{gonzo}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/en/slots/gonzo/}$</span></li>
+        </ul></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{en}\ \texttt{slots}\ \texttt{starburst}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/en/slots/starburst/}$</span></li>
+        </ul></li>
+      </ul></li>
+    </ul></li>
+    <li><span class="e">$\beta[\texttt{fi}|n_1]$</span><span class="n">$\lambda n_2\lambda n_3\cdot \texttt{fi}\ n_2n_3$</span>
+    <ul>
+      <li><span class="e">$\beta[\texttt{slots}|n_2]$</span><span class="n">$\lambda n_3\cdot \texttt{fi}\ \texttt{slots}\ n_3$</span>
+      <ul>
+        <li><span class="e">$\beta[\texttt{gonzo}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{gonzo}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/fi/kolikkopelit/gonzofi/}^\dagger$</span></li>
+        </ul></li>
+        <li><span class="e">$\beta[\texttt{starburst}|n_3]$</span><span class="n">$\texttt{fi}\ \texttt{slots}\ \texttt{starburst}$</span>
+        <ul>
+          <li><span class="e">$f_{int}$</span><span class="n">$\text{/fi/kolikkopelit/starburstfi/}$</span></li>
+        </ul></li>
+      </ul></li>
+    </ul></li>
+  </ul></li>
+</ul>
+</div>
 
 We can find the original normalised expression which serialised to $\texttt{/fi/kolikkopelit/gonzofi/}$ by using the inverse function $\bar{f_{int}}$
 

@@ -2,14 +2,12 @@
 layout: post
 title: "Cats-Actors 2.2.0: Taking Control of Time"
 tags: [cats-actors]
-image: /images/cats-actors/logo-small.png
 theme: actors
 summary: "Cats-Actors 2.2.0 hands your tests the clock, so scheduled work, receive timeouts and supervision windows need no sleeps. Tests that were slow, flaky or impossible now run instantly and the same way every time."
 cover: /images/covers/2026-9-1-cats-actors-controlling-time.jpg
 cover_alt: "Illustration: A figure holding the hands of a giant clock still, while sand timers and alarm clocks around them freeze in mid-air."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/cats-actors/logo-small.png"/>
 Every actor test suite eventually grows a graveyard of sleeps. You schedule something for five seconds, so the test sleeps for six. You set a receive timeout of a minute, and quietly decide that particular branch is untestable. Then CI runs on a loaded machine, a sleep lands a few milliseconds early, and a test that was fine on your laptop goes red for reasons nobody can reproduce. Cats-Actors 2.2.0 fixes this by handing you the clock. Scheduled work, receive timeouts, supervision restart windows: all of it now runs in *simulated* time, which means an hour-long timeout can be tested in milliseconds and the result is the same every single run.
 
 ## The Problem With Waiting

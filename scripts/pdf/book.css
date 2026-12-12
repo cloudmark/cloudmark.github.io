@@ -1,0 +1,114 @@
+/* The offline edition of a post: a chapter from a book, not a printed web page.
+   scripts/post-pdfs.py adds this (and book.js) to a copy of the built page, then prints it. Sizes are for paper.
+   The page: 166mm between the margins. Text sits in the right 136mm (about 75 characters); the 30mm at its left is for
+   section numbers, and wide figures and tables may use all of it. */
+
+@page {
+  size: A4; margin: 26mm 22mm 24mm;
+  @top-left { content: var(--running); font: 500 7.5pt 'Albert Sans', sans-serif; letter-spacing: .02em; color: #6a6a6a; vertical-align: middle; }
+  @top-right { content: "cloudmark"; font: italic 400 11pt 'Instrument Serif', serif; color: #6a6a6a; vertical-align: middle; }
+  @bottom-left { content: none; }
+  @bottom-right { content: counter(page); font: 500 8.5pt 'Albert Sans', sans-serif; color: #111; vertical-align: middle; }
+}
+@page opener { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+:root { --ink: #111; --bg: #fff; --prose: #161616; --paper: #fff; --code-bg: #f4f4f3; --wash: #f1f1f0; --line: #d4d4d2; --gutter: 30mm; }
+html, body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body > *:not(main):not(#main):not(.book), .more-band, .site-foot, .masthead, .skip { display: none !important; }
+
+/* ---------- the opener: one full page ---------- */
+.opener { page: opener; position: relative; width: 100%; height: 100vh; box-sizing: border-box; break-after: page; overflow: hidden; display: flex; flex-direction: column; }
+.opener .art { flex: none; width: 100%; height: 117.2mm; object-fit: cover; display: block; }
+.opener .bar { flex: none; width: 100%; margin: 0; height: 2.6mm; background: var(--acc); }
+.opener .words { flex: 1; display: flex; flex-direction: column; padding: 15mm 22mm 17mm; }
+.opener .kicker { font: 600 9pt/1.3 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--acc); margin: 0 0 8mm; }
+.opener h1 { font: 700 57pt/1 var(--display); letter-spacing: -.022em; color: var(--ink); margin: 0; text-wrap: balance; max-width: none; }
+.opener h1.mid { font-size: 48pt; }
+.opener h1.long { font-size: 40pt; line-height: 1.04; }
+.opener h1 .sub { display: block; font: 500 24pt/1.16 var(--display); letter-spacing: -.014em; margin-top: 5mm; color: #333; }
+.opener .dek { font: 400 12pt/1.5 var(--read); letter-spacing: 0; color: #444; margin: 8mm 0 0; max-width: 136mm; text-wrap: pretty; }
+.opener .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; font: 500 9pt/1.4 var(--ui); color: var(--ink); }
+.opener .foot .mark { font: italic 400 19pt/1 'Instrument Serif', serif; }
+
+/* ---------- contents ---------- */
+.toc { break-after: page; padding: 10mm 0 0 var(--gutter); }
+.toc h2 { font: 700 25pt/1.1 var(--display); letter-spacing: -.018em; margin: 0 0 11mm; color: var(--ink); }
+.toc ol { list-style: none; margin: 0; padding: 0; }
+.toc li { margin: 0; }
+.toc a { display: flex; align-items: baseline; color: var(--ink); text-decoration: none; font: 400 11.5pt/1.35 var(--read); padding: 2.1mm 0; }
+.toc a .n { flex: none; width: var(--gutter); margin-left: calc(var(--gutter) * -1); font: 500 9pt/1 var(--ui); color: var(--acc); font-variant-numeric: lining-nums tabular-nums; }
+.toc a .p { margin-left: auto; padding-left: 8mm; font: 500 9.5pt/1 var(--ui); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ---------- the text ---------- */
+.book .prose { margin: 0 !important; padding: 0 0 0 var(--gutter) !important; max-width: none !important; font: 400 10.6pt/1.5 var(--read) !important; color: var(--prose); font-kerning: normal; font-optical-sizing: auto; font-variant-numeric: oldstyle-nums proportional-nums; }
+.book .prose > * { max-width: none !important; }
+.book .prose > .shift { margin-left: 0 !important; transform: none !important; }
+.book .prose p, .book .prose ul, .book .prose ol { margin: 0 0 .72em; }
+.book .prose p, .book .prose li { text-wrap: pretty; orphans: 2; widows: 2; }
+.book .prose .lead-in::first-letter { -webkit-initial-letter: 3; initial-letter: 3; font-family: var(--display); font-weight: 700; margin-right: 2mm; color: var(--acc); }
+.book .prose h2 { position: relative; font: 700 21pt/1.14 var(--display) !important; letter-spacing: -.016em; margin: 14mm 0 4mm !important; color: var(--ink); break-after: avoid; text-wrap: balance; }
+.book .prose h2 .n { position: absolute; left: calc(var(--gutter) * -1); bottom: .42em; font: 500 9pt/1 var(--ui); letter-spacing: 0; color: var(--acc); font-variant-numeric: lining-nums; }
+.book .prose h3 { font: 600 12.2pt/1.3 var(--ui) !important; letter-spacing: -.006em; margin: 7mm 0 2mm !important; color: var(--ink); break-after: avoid; }
+.book .prose h4, .book .prose h5 { font: 600 10pt/1.35 var(--ui) !important; letter-spacing: 0 !important; text-transform: none !important; margin: 5mm 0 1.5mm !important; break-after: avoid; }
+.book .prose strong, .book .prose b { font-weight: 600; }
+.book .prose a { color: inherit; text-decoration: underline; text-decoration-thickness: .4pt; text-underline-offset: .16em; text-decoration-color: var(--acc); background: none; }
+.book .prose a::after { content: none !important; }
+.book .prose sup.ref { font: 500 6.6pt/0 var(--ui); color: var(--acc); margin-left: .12em; vertical-align: super; font-variant-numeric: lining-nums; }
+.book .prose :not(pre) > code { font-size: .87em; padding: .05em .22em; background: var(--code-bg); border: 0; border-radius: 0; font-variant-numeric: lining-nums; }
+.book .prose hr { border: 0; text-align: center; margin: 8mm 0; }
+
+/* ---------- code: no grey toolbar, just the listing; long lines wrap ---------- */
+.book .code-head { display: none !important; }
+.book .prose div.highlighter-rouge, .book .prose > pre { margin: 3.2mm 0 4.4mm !important; border: 0 !important; background: var(--code-bg) !important; border-left: 0; break-inside: auto; }
+.book .prose div.highlighter-rouge.short, .book .prose > pre.short { break-inside: avoid; }
+.book .prose > div.highlighter-rouge.broad, .book .prose > pre.broad { margin-left: calc(var(--gutter) * -1) !important; }
+.book .prose .keep { break-after: avoid; }
+.book .prose .highlight, .book .prose pre { margin: 0 !important; background: none !important; border: 0 !important; font-size: 7.7pt !important; line-height: 1.5 !important; }
+.book .prose > pre { background: var(--code-bg) !important; }
+.book .prose pre { padding: 3mm 3.6mm !important; overflow: visible !important; max-height: none !important; }
+.book .prose pre, .book .prose pre code { white-space: pre-wrap !important; overflow-wrap: anywhere; font-family: var(--mono); font-variant-numeric: lining-nums; orphans: 4; widows: 4; }
+
+/* ---------- figures, tables and boxes: may use the gutter ---------- */
+.book .prose figure, .book .prose .fig-scroll, .book .prose > p > img, .book .prose > img { break-inside: avoid; }
+.book .prose figure { margin: 6mm 0 6mm !important; }
+.book .prose figure.fig-wide { margin-left: calc(var(--gutter) * -1) !important; width: 166mm !important; max-width: none !important; }
+.book .prose figure.fig-wide svg { max-height: 205mm; }
+.book .prose .fig-scroll { overflow: visible !important; }
+.book .prose .fig-svg { min-width: 0 !important; width: 100% !important; max-width: none !important; height: auto; }
+.book .prose figcaption { font: 400 8.6pt/1.45 var(--ui) !important; color: #4a4a4a; margin-top: 3mm !important; max-width: 136mm !important; text-wrap: pretty; }
+.book .prose figure.fig-wide figcaption { margin-left: var(--gutter) !important; }
+.book .prose img { max-width: 100%; max-height: 190mm; height: auto; object-fit: contain; border-radius: 0; box-shadow: none; }
+.book .prose table { display: table !important; width: 100% !important; max-width: none !important; margin: 5mm 0 6mm !important; border: 0 !important; border-top: 1pt solid var(--ink) !important; border-bottom: .5pt solid var(--ink) !important; border-collapse: collapse !important; background: none !important; font: 400 8.8pt/1.42 var(--ui) !important; font-variant-numeric: lining-nums tabular-nums; overflow: visible !important; }
+.book .prose table.broad { width: 166mm !important; margin-left: calc(var(--gutter) * -1) !important; }
+.book .prose th { background: none !important; font: 600 8.4pt/1.35 var(--ui) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--ink) !important; border: 0 !important; border-bottom: .5pt solid var(--ink) !important; padding: 1.7mm 3mm 1.7mm 0 !important; vertical-align: bottom; }
+.book .prose td { border: 0 !important; border-bottom: .35pt solid var(--line) !important; padding: 1.7mm 3mm 1.7mm 0 !important; vertical-align: top !important; background: none !important; }
+.book .prose td code { background: none !important; padding: 0 !important; font-size: .92em; }
+.book .prose thead { display: table-header-group; }
+.book .prose tr { break-inside: avoid; }
+.book .prose .note, .book .prose .warning, .book .prose .example, .book .prose blockquote { break-inside: avoid; margin: 5mm 0 !important; padding: 4mm 5mm !important; border: 0 !important; background: var(--wash) !important; font: 400 9.4pt/1.5 var(--ui) !important; color: var(--prose); border-radius: 0 !important; }
+.book .prose .note > :last-child, .book .prose blockquote > :last-child { margin-bottom: 0; }
+
+/* Paper does not scroll: whatever the site lets scroll (wide maths, code, figures) is shown whole. */
+.book .prose :not(svg, svg *) { overflow: visible !important; }
+.book .prose .MathJax_SVG { display: inline !important; max-width: none !important; }
+.book .prose .MathJax_SVG svg { max-width: 100%; }
+.book .prose .MathJax_SVG_Display { margin: .8em 0 !important; max-width: none !important; }
+
+/* Trees of formulas: one which is wider than the text uses the margin too, and shrinks if that is not enough (book.js). */
+.book .prose .tree { break-inside: avoid; margin: 6mm 0 !important; --stub: 2.6mm; font-size: 10pt; }
+.book .prose .tree.broad { margin-left: calc(var(--gutter) * -1) !important; }
+.book .prose .tree ul { margin-bottom: 0; }
+
+/* Things which only work on a screen. */
+.book .prose :is(button, input, select, .view-switch, .voice-note, iframe, video, script) { display: none !important; }
+
+/* ---------- the links, and the last words ---------- */
+.links-list { padding-left: var(--gutter); margin-top: 14mm; }
+.links-list h2 { font: 700 15pt/1.2 var(--display); margin: 0 0 4mm; break-after: avoid; }
+.links-list ol { margin: 0; padding: 0; list-style: none; font: 400 8.2pt/1.45 var(--ui); }
+.links-list li { position: relative; margin: 0 0 1.3mm; break-inside: avoid; overflow-wrap: anywhere; }
+.links-list li .n { position: absolute; left: -8mm; color: var(--acc); font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+.links-list a { color: #4a4a4a; text-decoration: none; }
+.colophon { margin: 12mm 0 0 var(--gutter); padding-top: 4mm; border-top: 1pt solid var(--acc); font: 400 8.6pt/1.5 var(--ui); color: #4a4a4a; break-inside: avoid; }
+.colophon p { margin: 0 0 1.5mm; }
+.colophon a { color: var(--ink); }

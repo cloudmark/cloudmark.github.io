@@ -1,14 +1,13 @@
 ---
 layout: post
 title: Performant Functional Programming to the max with ZIO
-image: /images/zio/zio.png
 theme: fp
 summary: "Wile E. Coyote wants a purchase summary for every ACME customer. The same program is built imperatively, then with monad transformers, then with ZIO, which keeps it pure without paying for it at runtime."
 cover: /images/covers/2019-05-18-a-journey-to-zio.jpg
 cover_alt: "Illustration: A sleek fast train made of clean modular carriages racing through a busy warehouse of parcels, small figures loading orders in perfect order."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/zio/zio.png"/> I have been doing functional programming for quite some time in the small - `map`, `filter`, `flatMap`, `for` comprehensions, catz etc.  While I was sold on the great benefits of FP I've struggled to transition to doing FP in the large without hitting runtime overheads.  This is where [ZIO](https://github.com/scalaz/scalaz-zio) comes in the picture.  ZIO makes programming in the large simple and provides the ability to interop with other parts of the broader functional ecosystem.  In this blog post I will describe a fictitious business problem, implement it in an imperative way and rewrite the application in a functional "equivalent" using ZIO.
+I have been doing functional programming for quite some time in the small - `map`, `filter`, `flatMap`, `for` comprehensions, catz etc.  While I was sold on the great benefits of FP I've struggled to transition to doing FP in the large without hitting runtime overheads.  This is where [ZIO](https://github.com/scalaz/scalaz-zio) comes in the picture.  ZIO makes programming in the large simple and provides the ability to interop with other parts of the broader functional ecosystem.  In this blog post I will describe a fictitious business problem, implement it in an imperative way and rewrite the application in a functional "equivalent" using ZIO.
 
 ## Acme Corp
 Acme Corporation is a company that sells a variety of items - for a full catalogue [click here ](http://www.acme.com/catalog/acme.html).  Customers log in via their email address and order products.  Wile E. Coyote, the Product Owner, also wants customers to be able to retrieve a summary of their product purchases via their email address.

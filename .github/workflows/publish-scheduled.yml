@@ -2,7 +2,7 @@
 #
 # GitHub Pages leaves out posts whose date is still in the future, but it only rebuilds on a push, so a post
 # dated next Sunday would otherwise wait for the next push after that. Every hour this checks whether any post's
-# date (in the site's timezone) has just passed, and if so asks GitHub to rebuild Pages. To schedule a post, give it
+# date (in the site's timezone) has just passed, and if so starts publish.yml, which rebuilds the site and its PDFs. To schedule a post, give it
 # a future `date:` in its front matter (and no `published: false`), then commit and push as usual.
 name: Publish scheduled posts
 
@@ -13,7 +13,7 @@ on:
 
 permissions:
   contents: read
-  pages: write
+  actions: write
 
 jobs:
   publish:
@@ -62,8 +62,8 @@ jobs:
               out.write('due=%s\n' % ('true' if due else 'false'))
           EOF
 
-      - name: Rebuild GitHub Pages
+      - name: Publish the site again
         if: steps.due.outputs.due == 'true' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        run: gh workflow run publish.yml --repo "${{ github.repository }}" --ref master

@@ -1,14 +1,13 @@
 ---
 layout: post
 title: Functions as Data
-image: /images/func_as_data/brain.png
 theme: fp
 summary: "A set library where each set is nothing but a function that says yes or no to an element. Union, intersection and difference follow naturally, and the line between code and data starts to blur."
 cover: /images/covers/2016-10-19-functions-as-data.jpg
 cover_alt: "Illustration: A giant hand swinging a glowing lasso; small figures step inside the loop and light up, others stand outside it; the lasso itself is the only container."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/func_as_data/brain.png"/> Programming languages have evolved largely through a series of abstractions; these abstractions mostly deal with control (e.g. functions) or data.  In the post, [Houses, Arrays and Higher Order Functions]({{ site.baseurl }}/Higher-Order-Functions-On-Arrays/), we have focused on the use of functions as control elements and have delved into the concept of higher order functions.  Today we will revisit functions and focus on their use as data elements.  Using functions to represent data might seem pretty counter intuitive at first but this blurred line between functions as control elements and functions as data elements is a powerful concept.  
+Programming languages have evolved largely through a series of abstractions; these abstractions mostly deal with control (e.g. functions) or data.  In the post, [Houses, Arrays and Higher Order Functions]({{ site.baseurl }}/Higher-Order-Functions-On-Arrays/), we have focused on the use of functions as control elements and have delved into the concept of higher order functions.  Today we will revisit functions and focus on their use as data elements.  Using functions to represent data might seem pretty counter intuitive at first but this blurred line between functions as control elements and functions as data elements is a powerful concept.  
 
                 
 ## Sets

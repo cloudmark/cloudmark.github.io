@@ -133,6 +133,13 @@ body:has(.more-band) .site-foot, body:has(.build-band) .site-foot { margin-top: 
 .article .post { max-width: none; }
 .article .prose > *, .article .series, .article .next { max-width: 700px; }
 @media (min-width: 1080px) { .article .prose > .shift { margin-left: 320px; } }
+// A wide figure spans both text positions: 700px column + 320px shift. Use <figure class="fig fig-wide">.
+@media (min-width: 1080px) { .article .prose > .fig-wide { max-width: 1020px; margin-left: 0; } }
+.prose .fig-wide figcaption { max-width: 700px; }
+.prose figcaption b { color: var(--ink); font-weight: 600; }
+// A callout: a short aside in a quiet box. Use <div class="note" markdown="1">.
+.article .prose .note { margin-top: 28px; margin-bottom: 32px; padding: 20px 24px; background: var(--wash); border: 1px solid var(--line); font: 16.5px/1.6 var(--ui); }
+.article .prose .note p:last-child { margin-bottom: 0; }
 
 // Sub-heads: Increment's large light sans, then one step down. They are sentences, so no caps.
 // Sections are h2 (the post title is the page's only h1), sub-sections h3, then caps h4.
@@ -352,8 +359,37 @@ body:has(.more-band) .site-foot, body:has(.build-band) .site-foot { margin-top: 
 }
 // Wide maths scrolls inside its own line; long inline code (paths, URLs) may break anywhere rather than overflow.
 .prose .MathJax_Display, .prose .MJXp-display, .prose .MathJax_SVG_Display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
-.prose span.MathJax { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: bottom; }
+.prose p > .MathJax_SVG svg, .prose li > .MathJax_SVG svg { max-width: 100%; }
 .prose :not(pre) > code { overflow-wrap: anywhere; }
+// A tree of formulas, written as nested lists: .n is a node, .e the label on the line which leads to it.
+.article .prose > .tree { max-width: 100%; margin-left: 0; }   // the whole page width, like the formulas
+.prose .tree.small { font-size: .82em; }
+.prose .tree { overflow-x: auto; margin: 1.8em 0; --stub: 16px;
+  ul { display: flex; justify-content: safe center; list-style: none; margin: 0; padding: 0; }
+  > ul { gap: 36px; }
+  li { position: relative; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; flex: none; white-space: nowrap; }
+  li::before, li::marker { content: none; }
+  ul ul > li { padding: 0 9px; }
+  .n { border: 1px solid var(--ink); padding: 5px 10px; line-height: 1.3; }
+  .e { position: relative; display: block; padding: var(--stub) 0; line-height: 1.3; font-size: .92em; }
+  .e::before, .e::after { content: ""; position: absolute; left: 50%; height: var(--stub); border-left: 1px solid var(--grey); }
+  .e::before { top: 0; }
+  .e::after { bottom: 0; }
+  // Two or more children hang from one bar; the bar hangs from the parent.
+  li:has(> ul > li + li) > .n::after { content: ""; display: block; position: absolute; left: 50%; height: var(--stub); border-left: 1px solid var(--grey); margin-top: 6px; }
+  li > ul:has(> li + li) { margin-top: var(--stub); }
+  li li:not(:only-child)::after { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--grey); }
+  li li:first-child:not(:only-child)::after { left: 50%; }
+  li li:last-child:not(:only-child)::after { right: 50%; }
+}
+// A table's first column is usually a name; keep it whole (the table scrolls sideways when it must).
+.prose td:first-child code { white-space: nowrap; }
+// Tables start where the text of their section starts, instead of centring in the wider column.
+.article .prose > table:not(.shift) { margin-left: 0; margin-right: 0; }
+// Monochrome figures: what matters is a soft mid-grey, the rest only a hairline box.
+.fig-svg.mono .b-skill { fill: color-mix(in srgb, var(--ink) 17%, var(--bg)); stroke: none; }
+.fig-svg.mono .b-turn { fill: none; stroke: var(--line); stroke-width: 1; }
+.fig-svg.mono .t-dim.on { fill: color-mix(in srgb, var(--ink) 72%, var(--bg)); }
 // Drafts (`published: false` in the header, shown only by the jekyll-drafts preview) wear a black stamp so they can't pass for live.
 .draft { display: inline-block; margin-left: 10px; padding: 4px 7px 3px; background: var(--ink); color: var(--bg); @include t-caps-s; vertical-align: 2px; }
 .archive time .draft { margin: 6px 0 0; display: table; }

@@ -1,14 +1,13 @@
 ---
 layout: post
 title: Controlling Digests in AngularJS
-image: /images/angular/angular.png
 theme: web
 summary: "Why a big ng-repeat slows AngularJS down, traced through the digest cycle with Batarang. limitTo, infinite scroll and a timed variant of my own render long lists in small batches instead of all at once."
 cover: /images/covers/2016-5-14-angular-digests.jpg
 cover_alt: "Illustration: A crowded looping conveyor of identical cards whirling round and round like a carousel, with a small figure holding a giant stopwatch pulling a lever to slow it down."
 ---
 
-<img class="title" src="{{ site.baseurl }}/images/angular/angular.png"/> AngularJS is a great framework to consider when developing Single Page Applications however, as the displayed datasets grow in size, the application response times deteriorate quickly. In this post I will go through a number of techniques which can be used to tackle these performance problems and I will suggest a new technique to solve this problem.  So let's get started.     
+AngularJS is a great framework to consider when developing Single Page Applications however, as the displayed datasets grow in size, the application response times deteriorate quickly. In this post I will go through a number of techniques which can be used to tackle these performance problems and I will suggest a new technique to solve this problem.  So let's get started.     
  
 
 ## Angular Digest 
